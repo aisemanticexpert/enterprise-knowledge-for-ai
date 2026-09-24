@@ -13,7 +13,7 @@ shp:evidenceExtra a owl:Ontology ;
     sh:declare [ sh:prefix "ins" ;
         sh:namespace "https://ontology.example.com/insurance/"^^xsd:anyURI ] .
 
-# The id shared by the graph and the vector index is a content hash.
+# A chunk IRI is a content hash of its document, section and text.
 shp:ChunkIdShape a sh:NodeShape ;
     sh:targetClass ev:Chunk ;
     sh:nodeKind sh:IRI ;

@@ -8,4 +8,4 @@ RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir
 # Validate, enrich and index at build time: a bad shape fails the build.
 RUN python -m ch20_capstone.platform ingest
 ENTRYPOINT ["python", "-m", "ch20_capstone.platform"]
-CMD ["ask", "What is the flood deductible?"]
+CMD ["ask", "What is the cyber extortion sublimit?"]

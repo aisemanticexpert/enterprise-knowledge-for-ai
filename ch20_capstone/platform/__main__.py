@@ -2,7 +2,7 @@
 """Command line for the platform. From the repository root:
 
   python -m ch20_capstone.platform ingest [--api-embeddings]
-  python -m ch20_capstone.platform ask "What is the flood deductible?" [--llm]
+  python -m ch20_capstone.platform ask "What is the cyber extortion sublimit?" [--llm]
   python -m ch20_capstone.platform eval [--llm]
 """
 import argparse
@@ -28,7 +28,7 @@ def show(result: dict) -> None:
         for c in result.get("rejected", []):
             print(f"  REJECTED citation {c.get('chunk_id')} (not verifiable)")
         print(textwrap.fill("evidence: " + ", ".join(
-            f"{e['id']} ({'+'.join(e['sources'])})" for e in result["evidence"][:4]),
+            e["id"] for e in result["evidence"][:4]),
             88, subsequent_indent="  ", break_on_hyphens=False))
 
 
@@ -43,7 +43,7 @@ def main() -> None:
         for key, value in ingest(args.api_embeddings).items():
             print(f"{key:<15} {value}")
     elif args.command == "ask":
-        show(ask(args.question or "What is the flood deductible?", args.llm))
+        show(ask(args.question or "What is the cyber extortion sublimit?", args.llm))
     else:
         for metric, value in evaluate(args.llm).items():
             print(f"{metric:<22} {value}")

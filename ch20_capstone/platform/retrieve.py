@@ -124,7 +124,6 @@ class Retriever:
                 fused[item] = fused.get(item, 0.0) + WEIGHTS[name] / (60 + rank)
         best = sorted(fused, key=fused.get, reverse=True)[:k]
         return [{"id": i, "score": round(fused[i], 4),
-                 "sources": [n for n, r in lists.items() if i in r],
                  "text": self.facts(str(DATA) + i[6:]) if i.startswith("graph:")
                  else self.by_id[i]["text"]} for i in best]
 

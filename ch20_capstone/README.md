@@ -22,7 +22,7 @@ python -m ch20_capstone.platform ingest
 python -m ch20_capstone.platform ask "How soon must a cyber incident be notified?"
 python -m ch20_capstone.platform ask "Which policies does Brambleway Retail hold?"
 python -m ch20_capstone.platform eval
-python -m ch20_capstone.platform ask "What is the flood deductible?" --llm
+python -m ch20_capstone.platform ask "What is the cyber extortion sublimit?" --llm
 ```
 
 Everything runs offline; `--llm` also runs against the offline mock (start

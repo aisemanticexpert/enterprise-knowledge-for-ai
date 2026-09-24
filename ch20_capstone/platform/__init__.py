@@ -8,7 +8,8 @@ frontdoor  routes a question to SPARQL templates, the ontology or documents
 answer     evidence-grounded answers with citation checks
 evaluate   golden questions -> metrics
 
-Command line:  python -m ch20_capstone.platform ask "What is the flood deductible?"
+Command line:
+  python -m ch20_capstone.platform ask "What is the cyber extortion sublimit?"
 """
 from pathlib import Path
 

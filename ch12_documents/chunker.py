@@ -4,7 +4,8 @@
 Policy: a chunk never crosses a heading or a page marker, and a long
 section is split at paragraph (clause) boundaries once it passes
 MAX_CHARS. Each chunk keeps its section title, page, position and the
-document version, and gets a content-hash id that is stable across runs.
+document version as metadata. Its id is a hash of document, section and
+text, so it is stable across runs.
 """
 import hashlib
 import re
@@ -27,8 +28,8 @@ class Chunk:
 
     @property
     def chunk_id(self) -> str:
-        """Same document version + section + text -> same id, every run."""
-        key = "|".join((self.doc, self.version, self.section, self.text))
+        """Same document + section + text -> same id, every run."""
+        key = "|".join((self.doc, self.section, self.text))
         return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
 

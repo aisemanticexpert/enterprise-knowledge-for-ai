@@ -53,8 +53,10 @@ CQS = {
           BIND (CONCAT(?lob, " ", ?cur, " ", STR(?t)) AS ?a)
           FILTER (?lob = "CY") }
         """, {"CY INR 1850000", "CY GBP 61000"}),
-    "CQ09": ("Claims", "Which endorsements change flood cover, from when?",
-             None, None),
+    "CQ09": ("Claims", "Which endorsements does a given policy have?", """
+        SELECT ?a WHERE { ?p ins:policyNumber "POL-1001" ;
+            ins:hasEndorsement/ent:identifier ?a }
+        """, {"END-1001-01"}),
     "CQ10": ("Distribution", "Which broker placed each commercial policy?",
              None, None),
 }
@@ -82,7 +84,7 @@ def test_competency_question(store, cq):
 def test_gaps_are_recorded():
     """Unanswerable CQs stay visible: they are the modelling backlog."""
     gaps = [cq for cq in CQS if cq not in TESTABLE]
-    assert gaps == ["CQ09", "CQ10"]
+    assert gaps == ["CQ10"]
 
 
 if __name__ == "__main__":

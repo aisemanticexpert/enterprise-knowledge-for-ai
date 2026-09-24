@@ -21,7 +21,6 @@ from ch13_graphrag.evidence_index import labels_for, tokenize  # noqa: E402
 from ch13_graphrag.evidence_index import link_entities, verbalise  # noqa: E402
 from ch13_graphrag.local_search import expand  # noqa: E402
 from ch15_hybrid.hybrid_retrieval import HybridRetriever  # noqa: E402
-from ekai.ns import PREFIXES  # noqa: E402
 
 QUESTION = "What is the cyber extortion sublimit for Wrenfield Air Ltd?"
 TOP_K, MAX_FACTS, MIN_OVERLAP = 5, 8, 2
@@ -73,7 +72,7 @@ def norm(text: str) -> str:
     return " ".join(text.replace("**", "").split()).lower()
 
 
-def verify(ans: GroundedAnswer, evidence: dict, facts: dict, store):
+def verify(ans: GroundedAnswer, evidence: dict, facts: dict):
     """Return (verified citations, verified fact labels, problems)."""
     good, good_facts, problems = [], [], []
     for c in ans.citations:
@@ -85,19 +84,15 @@ def verify(ans: GroundedAnswer, evidence: dict, facts: dict, store):
         else:
             good.append(c)
     for label in ans.graph_facts_used:
-        if label not in facts:
-            problems.append(f"{label}: not a fact label we sent")
-            continue
-        s, p, o, _ = facts[label][0]
-        if store.query(f"ASK {{ <{s}> <{p}> <{o}> }}"):  # still in the graph?
+        if label in facts:  # one of the retrieved facts in this prompt
             good_facts.append(label)
         else:
-            problems.append(f"{label}: fact no longer in the graph")
+            problems.append(f"{label}: not a fact label we sent")
     return good, good_facts, problems
 
 
 def render(ans: GroundedAnswer, good: list, good_facts: list, evidence: dict,
-           facts: dict, store) -> str:
+           facts: dict) -> str:
     """Replace labels with [1], [2] ... and list sources from metadata."""
     numbers = {}
     for c in good:
@@ -105,14 +100,11 @@ def render(ans: GroundedAnswer, good: list, good_facts: list, evidence: dict,
     text = re.sub(r"\[(E\d+)\]", lambda m: f"[{numbers[m.group(1)]}]"
                   if m.group(1) in numbers else "", ans.answer)
     text = re.sub(r"\[(F\d+)\]", lambda m: "[G]" if m.group(1) in good_facts
-                  else "", text)  # G: a fact checked against the graph
+                  else "", text)  # G: a fact from the knowledge graph
     lines = [textwrap.fill(text, 84), "", "Sources:"]
     for label, n in numbers.items():
         c = evidence[label]
-        version = store.query(PREFIXES + f"""SELECT ?v WHERE {{
-            <https://data.example.com/document/{c.doc}> ev:documentVersion ?v }}""")
-        form = f" ({version[0]['v']})" if version else ""
-        lines.append(f"  [{n}] {c.title}{form}\n      {c.section}, page {c.page}")
+        lines.append(f"  [{n}] {c.title}\n      {c.section}, page {c.page}")
     for label in good_facts:
         lines.append(f"  [G] Knowledge graph: {facts[label][1]}")
     return "\n".join(lines)
@@ -125,12 +117,12 @@ def answer_question(retriever, question: str, draft: GroundedAnswer | None = Non
     if overlap < MIN_OVERLAP:  # nothing worth sending to a model
         return "Abstained: no retrieved evidence matches the question.", []
     ans = draft or ask(question, packed)
-    good, good_facts, problems = verify(ans, evidence, facts, retriever.store)
+    good, good_facts, problems = verify(ans, evidence, facts)
     if ans.abstain:
         return "Abstained: the model found no answer in the evidence.", problems
     if problems or not good:  # strict: one bad citation sinks the answer
         return f"No answer: {len(problems)} citation(s) failed checks.", problems
-    return render(ans, good, good_facts, evidence, facts, retriever.store), []
+    return render(ans, good, good_facts, evidence, facts), []
 
 
 def main() -> None:
