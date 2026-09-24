@@ -1,0 +1,27 @@
+coverage_id,policy_number,name,limit_name,limit_amount,deductible_amount,currency
+COV-1001-A,POL-1001,Buildings,Each occurrence,12000000.00,25000.00,USD
+COV-1001-B,POL-1001,Stock and contents,Each occurrence,4500000.00,10000.00,USD
+COV-1001-C,POL-1001,Business interruption,Twelve-month indemnity period,3000000.00,,USD
+COV-1002-A,POL-1002,Bodily injury and property damage,Each occurrence,2000000.00,5000.00,USD
+COV-1002-B,POL-1002,Products and completed operations,Annual aggregate,4000000.00,5000.00,USD
+COV-1003-A,POL-1003,Data breach response,Annual aggregate,150000000.00,1500000.00,INR
+COV-1003-B,POL-1003,Network interruption,Annual aggregate,80000000.00,2500000.00,INR
+COV-1004-A,POL-1004,Buildings,Each occurrence,9000000.00,20000.00,EUR
+COV-1004-B,POL-1004,Machinery breakdown,Each occurrence,1500000.00,10000.00,EUR
+COV-1005-A,POL-1005,Data breach response,Annual aggregate,5000000.00,50000.00,GBP
+COV-1005-B,POL-1005,Cyber extortion,Annual aggregate,1000000.00,50000.00,GBP
+COV-1005-C,POL-1005,Network interruption,Annual aggregate,2500000.00,100000.00,GBP
+COV-1006-A,POL-1006,Bodily injury and property damage,Each occurrence,1000000.00,2500.00,USD
+COV-1007-A,POL-1007,Dwelling,Each loss,850000.00,2500.00,USD
+COV-1007-B,POL-1007,Personal property,Each loss,300000.00,2500.00,USD
+COV-1007-C,POL-1007,Personal liability,Each occurrence,500000.00,,USD
+COV-1008-A,POL-1008,Buildings,Each loss,420000.00,350.00,GBP
+COV-1008-B,POL-1008,Contents,Each loss,75000.00,100.00,GBP
+COV-1009-A,POL-1009,Third-party liability,Each accident,7500000.00,,INR
+COV-1009-B,POL-1009,Own damage,Insured declared value,1400000.00,2000.00,INR
+COV-1010-A,POL-1010,Third-party liability,Each accident,100000000.00,,EUR
+COV-1010-B,POL-1010,Comprehensive damage,Market value,38000.00,300.00,EUR
+COV-1011-A,POL-1011,Dwelling,Each loss,1200000.00,5000.00,USD
+COV-1011-B,POL-1011,Personal liability,Each occurrence,300000.00,,USD
+COV-1012-A,POL-1012,Buildings,Each occurrence,15000000.00,50000.00,USD
+COV-1012-B,POL-1012,Business interruption,Twelve-month indemnity period,2000000.00,,USD

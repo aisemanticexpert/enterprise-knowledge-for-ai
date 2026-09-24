@@ -1,0 +1,21 @@
+# file: ch20_capstone/docker-compose.yml
+# The platform against an Oxigraph server instead of the in-process store.
+#   docker compose -f ch20_capstone/docker-compose.yml up -d oxigraph
+#   curl -f -X POST -H "Content-Type: application/n-quads" \
+#        -T ch20_capstone/out/platform.nq http://localhost:7878/store
+#   docker compose -f ch20_capstone/docker-compose.yml run platform eval
+services:
+  oxigraph:
+    image: ghcr.io/oxigraph/oxigraph
+    command: serve --location /data --bind 0.0.0.0:7878 --union-default-graph
+    ports: ["7878:7878"]
+    volumes: ["kg-data:/data"]
+  platform:
+    build: { context: .., dockerfile: ch20_capstone/Dockerfile }
+    environment:
+      EKAI_STORE: http
+      EKAI_SPARQL_QUERY_URL: http://oxigraph:7878/query
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on: [oxigraph]
+volumes:
+  kg-data:

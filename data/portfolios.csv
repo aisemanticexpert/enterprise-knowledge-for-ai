@@ -1,0 +1,4 @@
+portfolio_id,name,owner_id,account_id,base_currency
+PF-01,Thornbury Growth Portfolio,P010,ACC-501,USD
+PF-02,Mehta Family Balanced Portfolio,P011,ACC-502,INR
+PF-03,Lowe Income Portfolio,P014,ACC-503,GBP

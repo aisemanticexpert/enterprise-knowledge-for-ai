@@ -1,0 +1,40 @@
+[project]
+name = "enterprise-knowledge-for-ai"
+version = "1.0.0"
+description = "Companion code for the book 'Enterprise Knowledge for AI' by Rajesh Kumar Gupta"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Rajesh Kumar Gupta" }]
+dependencies = [
+    "rdflib>=7.6",
+    "pyshacl>=0.40",
+    "owlrl>=7.6",
+    "pyoxigraph>=0.5,<0.6",
+    "networkx>=3.4",
+    "scipy",
+    "numpy",
+    "openai>=2",
+    "pydantic>=2",
+    "python-dotenv",
+    "requests",
+]
+
+[project.optional-dependencies]
+# Amazon Neptune (Chapter 18) and the offline mock OpenAI server (dev/).
+neptune = ["botocore"]
+dev = ["fastapi", "uvicorn", "httpx", "pytest"]
+
+[project.urls]
+Repository = "https://github.com/aisemanticexpert/enterprise-knowledge-for-ai"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Installs the shared kit so `from ekai.kit import ...` works from every chapter.
+packages = ["ekai"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

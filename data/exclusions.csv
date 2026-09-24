@@ -1,0 +1,13 @@
+exclusion_id,policy_number,coverage_id,name,clause_ref
+EXC-1001-01,POL-1001,,War and military action,Section 4.1
+EXC-1001-02,POL-1001,COV-1001-A,Wear and tear and gradual deterioration,Section 4.3
+EXC-1001-03,POL-1001,,Flood (unless amended by endorsement),Section 4.5
+EXC-1002-01,POL-1002,,Expected or intended injury,Section 4.1
+EXC-1003-01,POL-1003,,Failure of public infrastructure,Section 4.2
+EXC-1004-01,POL-1004,COV-1004-B,Wear and tear and gradual deterioration,Section 4.3
+EXC-1005-01,POL-1005,,Failure of public infrastructure,Section 4.2
+EXC-1005-02,POL-1005,COV-1005-B,Payments made without prior consent,Section 4.6
+EXC-1007-01,POL-1007,COV-1007-A,Earth movement,Section 3.2
+EXC-1008-01,POL-1008,,Unoccupancy beyond sixty days,Section 3.5
+EXC-1011-01,POL-1011,COV-1011-A,Earth movement,Section 3.2
+EXC-1012-01,POL-1012,,Flood,Section 4.5

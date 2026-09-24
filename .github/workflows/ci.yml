@@ -1,0 +1,47 @@
+# Continuous integration for the companion code of "Enterprise Knowledge for AI".
+# Everything runs offline: no OpenAI key, no AWS, no Docker services.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      MOCKOAI_PORT: "8765"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install the kit
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Optional extras (MCP SDK for Chapter 17, owlready2 for Chapter 3)
+        run: pip install "mcp>=2.2" owlready2
+      - name: Byte-compile everything
+        run: python -m compileall -q ekai dev tests ch*
+      - name: Kit and chapter tests
+        run: pytest -q tests ch06_capture ch10_govern/tests ch19_evaluation
+      - name: Start the offline mock OpenAI server
+        run: |
+          python dev/mock_openai_server.py > mock.log 2>&1 &
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/$MOCKOAI_PORT) 2>/dev/null && break
+            sleep 1
+          done
+      - name: Run every chapter program (offline and against the mock)
+        run: python dev/run_all_offline.py --mock
+      - name: Mock server log
+        if: failure()
+        run: cat mock.log || true

@@ -1,0 +1,58 @@
+# file: ontology/commercial.ttl
+# Commercial-lines departmental layer. Policies Kestrelford Insurance sells
+# to businesses. Personal lines (homeowners, motor) live in insurance.ttl.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix ins:     <https://ontology.example.com/insurance/> .
+@prefix com:     <https://ontology.example.com/commercial/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.example.com/commercial> a owl:Ontology ;
+    owl:imports <https://ontology.example.com/insurance> ;
+    owl:versionIRI <https://ontology.example.com/commercial/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Commercial Lines Ontology"@en ;
+    dcterms:description "Departmental layer for commercial insurance: property, general liability and cyber policies held by organisations."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:label "Kestrelford Commercial Lines Ontology"@en .
+
+com:CommercialPolicy a owl:Class ;
+    rdfs:subClassOf ins:InsurancePolicy ;
+    # Commercial policies are held by organisations, never by individuals.
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty ins:hasPolicyHolder ;
+        owl:allValuesFrom ent:Organization ] ;
+    owl:disjointWith ins:PersonalLinesPolicy ;
+    rdfs:label "Commercial policy"@en ;
+    skos:definition "An insurance policy sold to a business or other organisation to protect its property, liabilities or operations."@en .
+
+com:CommercialPropertyPolicy a owl:Class ;
+    rdfs:subClassOf com:CommercialPolicy ;
+    rdfs:label "Commercial property policy"@en ;
+    skos:definition "A commercial policy covering physical loss of or damage to an organisation's buildings, stock and equipment, and the resulting loss of income."@en .
+
+com:GeneralLiabilityPolicy a owl:Class ;
+    rdfs:subClassOf com:CommercialPolicy ;
+    rdfs:label "General liability policy"@en ;
+    skos:definition "A commercial policy covering an organisation's legal liability for bodily injury or property damage suffered by third parties."@en .
+
+com:CyberPolicy a owl:Class ;
+    rdfs:subClassOf com:CommercialPolicy ;
+    rdfs:label "Cyber policy"@en ;
+    skos:definition "A commercial policy covering losses from security breaches, data loss, network interruption and cyber extortion."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( com:CommercialPropertyPolicy com:GeneralLiabilityPolicy
+                  com:CyberPolicy ) .
+
+com:riskLocation a owl:ObjectProperty ;
+    rdfs:label "risk location"@en ;
+    skos:definition "Relates a commercial policy to the location of the premises or operations it insures."@en ;
+    rdfs:domain com:CommercialPolicy ;
+    rdfs:range ent:Location .

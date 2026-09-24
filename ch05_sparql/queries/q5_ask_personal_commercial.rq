@@ -1,0 +1,11 @@
+# file: ch05_sparql/queries/q5_ask_personal_commercial.rq
+# Is any organisation the holder of a personal-lines policy? (Expect false.)
+PREFIX ent:  <https://ontology.example.com/enterprise/>
+PREFIX ins:  <https://ontology.example.com/insurance/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+ASK {
+  ?policy a/rdfs:subClassOf* ins:PersonalLinesPolicy ;
+          ins:hasPolicyHolder ?holder .
+  ?holder a ent:Organization .
+}

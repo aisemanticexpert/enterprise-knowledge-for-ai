@@ -1,0 +1,23 @@
+# Companion code for "Enterprise Knowledge for AI" (tested September 2026).
+# Install with:  pip install -r requirements.txt && pip install -e .
+rdflib>=7.6
+pyshacl>=0.40
+owlrl>=7.6
+pyoxigraph>=0.5,<0.6
+networkx>=3.4
+# networkx.pagerank (Chapter 15 hybrid retrieval, reused in 16) needs SciPy
+scipy
+numpy
+openai>=2
+pydantic>=2
+python-dotenv
+requests
+# Amazon Neptune IAM signing (Chapter 18)
+botocore
+# Offline mock OpenAI server (dev/mock_openai_server.py) and tests
+fastapi
+uvicorn
+httpx
+pytest
+# Do NOT install morph-kgc here: it pins older rdflib and pyoxigraph.
+# Use a separate virtual environment for it (see Chapter 9).

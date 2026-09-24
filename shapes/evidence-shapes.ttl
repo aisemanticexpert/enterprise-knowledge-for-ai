@@ -1,0 +1,76 @@
+# file: shapes/evidence-shapes.ttl
+# SHACL shapes for the evidence graph: documents, chunks and extracted facts.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix ev:      <https://ontology.example.com/evidence/> .
+@prefix shp:     <https://ontology.example.com/shapes/> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+shp:SourceDocumentShape a sh:NodeShape ;
+    sh:targetClass ev:SourceDocument ;
+    rdfs:label "Source document shape"@en ;
+    sh:property [
+        sh:path dcterms:title ;
+        sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "A source document must have a title." ] ;
+    sh:property [
+        sh:path ev:documentVersion ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "A source document should record which version was processed." ] .
+
+shp:ChunkShape a sh:NodeShape ;
+    sh:targetClass ev:Chunk ;
+    rdfs:label "Chunk shape"@en ;
+    sh:property [
+        sh:path ev:text ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A chunk must have exactly one non-empty text." ] ;
+    sh:property [
+        sh:path ev:inDocument ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class ev:SourceDocument ;
+        sh:message "A chunk must belong to exactly one source document." ] ;
+    sh:property [
+        sh:path ev:chunkIndex ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "A chunk must have one chunk index (an integer from 0)." ] ;
+    sh:property [
+        sh:path ev:pageNumber ;
+        sh:datatype xsd:integer ; sh:minInclusive 1 ;
+        sh:message "Page numbers are integers counted from 1." ] ;
+    sh:property [
+        sh:path ev:sectionTitle ;
+        sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A chunk has at most one section title." ] .
+
+shp:ExtractedFactShape a sh:NodeShape ;
+    sh:targetClass ev:ExtractedFact ;
+    rdfs:label "Extracted fact shape"@en ;
+    sh:property [
+        sh:path ev:supportedBy ;
+        sh:minCount 1 ; sh:class ev:Chunk ;
+        sh:message "An extracted fact must be supported by at least one chunk." ] ;
+    sh:property [
+        sh:path ev:factSubject ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "An extracted fact must have exactly one subject." ] ;
+    sh:property [
+        sh:path ev:factPredicate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "An extracted fact must have exactly one predicate." ] ;
+    sh:property [
+        sh:path ev:confidence ;
+        sh:maxCount 1 ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "Confidence must be a decimal between 0 and 1." ] ;
+    sh:property [
+        sh:path prov:wasGeneratedBy ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "An extracted fact should record the activity that produced it." ] .

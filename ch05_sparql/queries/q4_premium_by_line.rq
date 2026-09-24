@@ -1,0 +1,22 @@
+# file: ch05_sparql/queries/q4_premium_by_line.rq
+# Premium per top-level line of business and currency.
+# Each policy's line of business is walked up the SKOS tree with skos:broader*.
+PREFIX ent:  <https://ontology.example.com/enterprise/>
+PREFIX ins:  <https://ontology.example.com/insurance/>
+PREFIX voc:  <https://ontology.example.com/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?topLine ?currency (COUNT(?policy) AS ?policies)
+       (SUM(?premium) AS ?totalPremium)
+       (GROUP_CONCAT(?number; separator=",") AS ?policyNumbers)
+WHERE {
+  ?policy ins:policyNumber ?number ;
+          ins:premium ?premium ;
+          ent:currency ?currency ;
+          ins:lineOfBusiness/skos:broader* ?top .
+  ?top skos:topConceptOf voc:LinesOfBusiness ;
+       skos:prefLabel ?topLine .
+}
+GROUP BY ?topLine ?currency
+HAVING (COUNT(?policy) > 1)
+ORDER BY ?topLine ?currency

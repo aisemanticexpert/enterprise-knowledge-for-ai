@@ -1,0 +1,26 @@
+# file: ch12_documents/clause_for_exclusion.rq
+# Which clause supports this exclusion? Change the VALUES row to ask
+# about another policy and exclusion.
+PREFIX ent:     <https://ontology.example.com/enterprise/>
+PREFIX ins:     <https://ontology.example.com/insurance/>
+PREFIX ev:      <https://ontology.example.com/evidence/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?exclusion ?document ?version ?section ?page ?chunk ?confidence ?text
+WHERE {
+  VALUES (?policyNumber ?exclusion) { ("POL-1001" "Flood") }
+  ?policy ins:policyNumber ?policyNumber ;
+          ins:hasExclusion ?exc .
+  ?exc ent:name ?name .
+  FILTER (STRSTARTS(?name, ?exclusion))
+  ?fact a ev:ExtractedFact ;
+        ev:factSubject ?exc ;
+        ev:confidence ?confidence ;
+        ev:supportedBy ?chunk .
+  ?chunk ev:text ?text ;
+         ev:sectionTitle ?section ;
+         ev:pageNumber ?page ;
+         ev:inDocument ?doc .
+  ?doc dcterms:title ?document ;
+       ev:documentVersion ?version .
+}

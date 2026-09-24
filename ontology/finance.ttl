@@ -1,0 +1,166 @@
+# file: ontology/finance.ttl
+# Finance domain layer (Kestrelford Wealth): instruments, portfolios,
+# positions and accounts. Specialises the enterprise layer.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix fin:     <https://ontology.example.com/finance/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.example.com/finance> a owl:Ontology ;
+    owl:imports <https://ontology.example.com/enterprise> ;
+    owl:versionIRI <https://ontology.example.com/finance/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Finance Ontology"@en ;
+    dcterms:description "Financial instruments, portfolios, positions and accounts used by Kestrelford Wealth."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:label "Kestrelford Finance Ontology"@en .
+
+# ---------------------------------------------------------------- classes
+
+fin:FinancialInstrument a owl:Class ;
+    rdfs:label "Financial instrument"@en ;
+    skos:definition "A tradable contract that gives one party a financial asset and another a financial liability or equity interest."@en .
+
+fin:Equity a owl:Class ;
+    rdfs:subClassOf fin:FinancialInstrument ;
+    rdfs:label "Equity"@en ;
+    skos:definition "An instrument representing an ownership share in an organisation."@en .
+
+fin:Bond a owl:Class ;
+    rdfs:subClassOf fin:FinancialInstrument ;
+    rdfs:label "Bond"@en ;
+    skos:definition "A debt instrument under which the issuer owes the holder interest and repayment of principal at maturity."@en .
+
+fin:Derivative a owl:Class ;
+    rdfs:subClassOf fin:FinancialInstrument ;
+    rdfs:label "Derivative"@en ;
+    skos:definition "An instrument whose value depends on the value of another asset, called the underlying."@en .
+
+fin:EquityOption a owl:Class ;
+    rdfs:subClassOf fin:Derivative ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty fin:underlying ;
+        owl:someValuesFrom fin:Equity ] ;
+    rdfs:label "Equity option"@en ;
+    skos:definition "A derivative giving the right, but not the obligation, to buy or sell an equity at an agreed price on or before a date."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( fin:Equity fin:Bond fin:Derivative ) .
+
+fin:Portfolio a owl:Class ;
+    rdfs:label "Portfolio"@en ;
+    skos:definition "A collection of positions managed together for an owner against one base currency."@en .
+
+fin:Position a owl:Class ;
+    rdfs:label "Position"@en ;
+    skos:definition "The holding of a quantity of one instrument within one portfolio."@en .
+
+fin:ConcentratedPosition a owl:Class ;
+    rdfs:subClassOf fin:Position ;
+    rdfs:label "Concentrated position"@en ;
+    skos:definition "A position whose weight exceeds 20 per cent of its portfolio. Derived by the rule in rules/finance-rules.ttl."@en .
+
+fin:Account a owl:Class ;
+    rdfs:label "Account"@en ;
+    skos:definition "A client account at Kestrelford Wealth in which portfolios are held."@en .
+
+# ------------------------------------------------------- object properties
+
+fin:holdsPosition a owl:ObjectProperty , owl:InverseFunctionalProperty ;
+    rdfs:label "holds position"@en ;
+    skos:definition "Relates a portfolio to a position it contains. A position belongs to exactly one portfolio."@en ;
+    rdfs:domain fin:Portfolio ;
+    rdfs:range fin:Position ;
+    owl:inverseOf fin:positionOf .
+
+fin:positionOf a owl:ObjectProperty ;
+    rdfs:label "position of"@en ;
+    skos:definition "Relates a position to the portfolio that contains it. Inverse of holds position."@en ;
+    rdfs:domain fin:Position ;
+    rdfs:range fin:Portfolio .
+
+fin:positionIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "position in"@en ;
+    skos:definition "Relates a position to the single instrument it holds."@en ;
+    rdfs:domain fin:Position ;
+    rdfs:range fin:FinancialInstrument .
+
+fin:hasExposureTo a owl:ObjectProperty ;
+    rdfs:label "has exposure to"@en ;
+    skos:definition "Relates a portfolio to an instrument whose price movements affect its value. Inferred from holds position followed by position in."@en ;
+    rdfs:domain fin:Portfolio ;
+    rdfs:range fin:FinancialInstrument ;
+    owl:propertyChainAxiom ( fin:holdsPosition fin:positionIn ) .
+
+fin:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    skos:definition "Relates a portfolio or account to the party that owns it."@en ;
+    rdfs:range ent:Party .
+
+fin:heldInAccount a owl:ObjectProperty ;
+    rdfs:label "held in account"@en ;
+    skos:definition "Relates a portfolio to the client account in which it is held."@en ;
+    rdfs:domain fin:Portfolio ;
+    rdfs:range fin:Account .
+
+fin:issuedBy a owl:ObjectProperty ;
+    rdfs:label "issued by"@en ;
+    skos:definition "Relates an instrument to the organisation that issued it."@en ;
+    rdfs:domain fin:FinancialInstrument ;
+    rdfs:range ent:Organization .
+
+fin:underlying a owl:ObjectProperty ;
+    rdfs:label "underlying"@en ;
+    skos:definition "Relates a derivative to the instrument whose value it depends on."@en ;
+    rdfs:domain fin:Derivative ;
+    rdfs:range fin:FinancialInstrument .
+
+fin:assetClass a owl:ObjectProperty ;
+    rdfs:label "asset class"@en ;
+    skos:definition "Relates an instrument to its asset-class concept, taken from the Kestrelford asset-classes scheme."@en ;
+    rdfs:domain fin:FinancialInstrument ;
+    rdfs:range skos:Concept .
+
+# --------------------------------------------------------- data properties
+
+fin:baseCurrency a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "base currency"@en ;
+    skos:definition "The ISO 4217 code of the currency in which a portfolio is valued and reported."@en ;
+    rdfs:domain fin:Portfolio ;
+    rdfs:range xsd:string .
+
+fin:portfolioWeight a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "portfolio weight"@en ;
+    skos:definition "The market value of a position divided by the value of its portfolio, as a fraction between 0 and 1."@en ;
+    rdfs:domain fin:Position ;
+    rdfs:range xsd:decimal .
+
+fin:quantity a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "quantity"@en ;
+    skos:definition "The number of units (shares, bonds of a given face value, or option contracts) held in a position."@en ;
+    rdfs:domain fin:Position ;
+    rdfs:range xsd:decimal .
+
+fin:marketValue a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "market value"@en ;
+    skos:definition "The value of a position at current prices, in the base currency of its portfolio."@en ;
+    rdfs:domain fin:Position ;
+    rdfs:range xsd:decimal .
+
+fin:volatilityScore a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "volatility score"@en ;
+    skos:definition "An internal risk score between 0 (stable) and 1 (highly volatile) for an instrument's price."@en ;
+    rdfs:domain fin:FinancialInstrument ;
+    rdfs:range xsd:decimal .
+
+fin:maturityDate a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "maturity date"@en ;
+    skos:definition "The date on which a bond repays its principal or a derivative expires."@en ;
+    rdfs:domain fin:FinancialInstrument ;
+    rdfs:range xsd:date .

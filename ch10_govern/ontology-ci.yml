@@ -1,0 +1,41 @@
+# file: ch10_govern/ontology-ci.yml
+# GitHub Actions workflow. Copy it to .github/workflows/ontology-ci.yml.
+# Check each action's current major version before you adopt it.
+name: ontology-ci
+on:
+  pull_request:
+    paths: ["ontology/**", "shapes/**", "rules/**", "data/**", "ch10_govern/**"]
+  push:
+    branches: [main]
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0            # full history, so we can diff against main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install the kit
+        run: pip install -r requirements.txt && pip install -e .
+      - name: Lint the ontology (pitfall scan)
+        run: python ch10_govern/ontology_lint.py
+      - name: SHACL and competency-question tests
+        run: pytest ch10_govern/tests -q
+      - name: Check the version bump of every changed layer
+        if: github.event_name == 'pull_request'
+        run: |
+          for layer in ontology/*.ttl; do
+            git show "origin/${{ github.base_ref }}:$layer" > /tmp/old.ttl \
+              2>/dev/null || continue          # a new file has no old version
+            python ch10_govern/ontology_diff.py /tmp/old.ttl "$layer"
+          done
+      - name: Build the data dictionary
+        run: python ch10_govern/data_dictionary.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-dictionary
+          path: ch10_govern/out/data-dictionary.md

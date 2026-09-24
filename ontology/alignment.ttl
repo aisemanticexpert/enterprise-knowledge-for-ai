@@ -1,0 +1,78 @@
+# file: ontology/alignment.ttl
+# Alignment layer: how Kestrelford terms relate to public standards.
+# Kept in its own file so the core layers stay independent of any standard,
+# and a mapping can be revised without touching the business ontology.
+#
+# Mapping style:
+#   rdfs:subClassOf   - a firm logical commitment (used only for W3C PROV-O)
+#   skos:exactMatch   - same meaning, but no OWL reasoning consequences
+#   skos:closeMatch   - similar enough to guide integration, not identical
+#
+# External IRIs are referenced, never copied. FIBO is (c) EDM Council, MIT
+# licence; gist is (c) Semantic Arts, CC BY 4.0; schema.org terms are
+# CC BY-SA 3.0. Check each IRI against the release you use before relying on it.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix ins:     <https://ontology.example.com/insurance/> .
+@prefix fin:     <https://ontology.example.com/finance/> .
+@prefix com:     <https://ontology.example.com/commercial/> .
+@prefix ev:      <https://ontology.example.com/evidence/> .
+@prefix aln:     <https://ontology.example.com/alignment/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix gist:    <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix fibo-fnd-aap-ppl: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix fibo-fnd-agr-agr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Agreements/> .
+@prefix fibo-fnd-acc-cur: <https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/> .
+@prefix fibo-fbc-fi-fi:   <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/> .
+@prefix fibo-fbc-pas-caa: <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/> .
+@prefix fibo-sec-dbt-bnd: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/Bonds/> .
+
+<https://ontology.example.com/alignment> a owl:Ontology ;
+    owl:imports <https://ontology.example.com/enterprise> ,
+                <https://ontology.example.com/insurance> ,
+                <https://ontology.example.com/finance> ,
+                <https://ontology.example.com/commercial> ,
+                <https://ontology.example.com/evidence> ;
+    owl:versionIRI <https://ontology.example.com/alignment/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Alignment Ontology"@en ;
+    dcterms:description "Mappings from Kestrelford ontology terms to W3C PROV-O, schema.org, gist and FIBO."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:label "Kestrelford Alignment Ontology"@en .
+
+# ------------------------------------------------ W3C PROV-O (logical)
+# Parties act, documents are things with provenance.
+ent:Party rdfs:subClassOf prov:Agent .
+ent:Document rdfs:subClassOf prov:Entity .
+ent:Event skos:closeMatch prov:Activity .
+
+# ------------------------------------------------ schema.org
+ent:Person skos:exactMatch schema:Person .
+ent:Organization skos:closeMatch schema:Organization .
+ent:Event skos:closeMatch schema:Event .
+ent:Location skos:closeMatch schema:Place .
+ent:Product skos:closeMatch schema:Product .
+ent:MonetaryAmount skos:exactMatch schema:MonetaryAmount .
+ent:name skos:closeMatch schema:name .
+ent:email skos:exactMatch schema:email .
+
+# ------------------------------------------------ gist
+ent:Person skos:closeMatch gist:Person .
+ent:Organization skos:closeMatch gist:Organization .
+ent:Agreement skos:closeMatch gist:Agreement .
+ent:Event skos:closeMatch gist:Event .
+ent:Location skos:closeMatch gist:GeoLocation .
+
+# ------------------------------------------------ FIBO
+ent:Person skos:closeMatch fibo-fnd-aap-ppl:Person .
+ent:Agreement skos:closeMatch fibo-fnd-agr-agr:Agreement .
+ent:MonetaryAmount skos:closeMatch fibo-fnd-acc-cur:MonetaryAmount .
+fin:FinancialInstrument skos:closeMatch fibo-fbc-fi-fi:FinancialInstrument .
+fin:Bond skos:closeMatch fibo-sec-dbt-bnd:Bond .
+fin:Account skos:closeMatch fibo-fbc-pas-caa:Account .

@@ -1,0 +1,39 @@
+# file: ch02_rdf/policy.ttl
+# One Kestrelford cyber policy, written by hand in Turtle.
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix ins:  <https://ontology.example.com/insurance/> .
+@prefix com:  <https://ontology.example.com/commercial/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix pol:  <https://data.example.com/policy/> .
+@prefix pty:  <https://data.example.com/party/> .
+@prefix cov:  <https://data.example.com/coverage/> .
+
+pol:POL-1005 a com:CyberPolicy ;
+    ins:policyNumber "POL-1005" ;
+    ins:hasPolicyHolder pty:P004 ;
+    ins:underwrittenBy pty:P001 ;
+    ent:effectiveDate "2026-02-01"^^xsd:date ;
+    ent:expiryDate "2027-01-31"^^xsd:date ;
+    ins:premium 61000.00 ;                       # shorthand for xsd:decimal
+    ent:currency "GBP" ;
+    ins:hasCoverage cov:COV-1005-A , cov:COV-1005-B .
+
+pty:P004 a ent:Organization ;
+    ent:name "Wrenfield Air Ltd" ;
+    rdfs:label "Wrenfield Air Ltd"@en , "Wrenfield Air"@de ;
+    ent:locatedIn [                              # a blank node: no IRI needed
+        ent:name "Manchester" ;
+        ent:jurisdiction "GB"
+    ] .
+
+pty:P001 a ent:Organization ;
+    ent:name "Kestrelford Insurance Ltd" .
+
+cov:COV-1005-A a ins:Coverage ;
+    ent:name "Data breach response" ;
+    ins:hasLimit [ a ins:Limit ; ent:amount 5000000.00 ; ent:currency "GBP" ] .
+
+cov:COV-1005-B a ins:Coverage ;
+    ent:name "Cyber extortion" ;
+    ins:hasLimit [ a ins:Limit ; ent:amount 1000000.00 ; ent:currency "GBP" ] .

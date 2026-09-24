@@ -1,0 +1,11 @@
+term,definition,broader,synonyms,steward
+Claim,A request for payment under a policy following a loss.,,Loss notice,Claims Operations
+First notification of loss,The first report of a loss to the insurer by or for the policyholder.,Claim,FNOL|Loss notice,Claims Operations
+Loss date,The date on which the loss that gave rise to a claim occurred.,Claim,Date of loss,Claims Operations
+Reserve,Money set aside for the expected future cost of a claim.,,Claim reserve,Claims Finance
+Case reserve,A reserve set by a claims handler for one known claim.,Reserve,,Claims Finance
+IBNR reserve,A reserve for losses incurred but not yet reported.,Reserve,Incurred but not reported,Actuarial
+Subrogation,The insurer's right to recover a paid loss from a responsible third party.,Recovery,,Claims Recoveries
+Salvage,Damaged property the insurer takes over after paying a total loss.,Recovery,,Claims Recoveries
+Loss adjuster,An independent expert who investigates and values a claim.,,Adjuster,Claims Operations
+Total loss,A loss where repair costs exceed the value of the damaged property.,Claim,Write-off,Claims Operations

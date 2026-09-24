@@ -1,0 +1,58 @@
+# file: ch12_documents/evidence-extra-shapes.ttl
+# Chapter 12 evidence rules, added to the kit's shapes/evidence-shapes.ttl.
+@prefix ev:   <https://ontology.example.com/evidence/> .
+@prefix ins:  <https://ontology.example.com/insurance/> .
+@prefix shp:  <https://ontology.example.com/shapes/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+shp:evidenceExtra a owl:Ontology ;
+    sh:declare [ sh:prefix "ev" ;
+        sh:namespace "https://ontology.example.com/evidence/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "ins" ;
+        sh:namespace "https://ontology.example.com/insurance/"^^xsd:anyURI ] .
+
+# The id shared by the graph and the vector index is a content hash.
+shp:ChunkIdShape a sh:NodeShape ;
+    sh:targetClass ev:Chunk ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://data\\.example\\.com/chunk/[0-9a-f]{16}$" ;
+    sh:message "A chunk IRI must be .../chunk/ followed by a 16-digit hash." .
+
+# A page number means nothing unless we know which version it refers to.
+shp:ChunkVersionShape a sh:NodeShape ;
+    sh:targetClass ev:Chunk ;
+    sh:property [
+        sh:path ( ev:inDocument ev:documentVersion ) ;
+        sh:minCount 1 ;
+        sh:message "A chunk's document must record its version." ] ;
+    sh:property [
+        sh:path ev:pageNumber ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A chunk must carry exactly one page number for citation." ] .
+
+# A clause-reference fact must cite a chunk that contains that clause.
+shp:ClauseInChunkShape a sh:NodeShape ;
+    sh:targetClass ev:ExtractedFact ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Supporting chunk does not contain clause {?number}." ;
+        sh:prefixes shp:evidenceExtra ;
+        sh:select """
+            SELECT $this ?number WHERE {
+                $this ev:factPredicate ins:clauseReference ;
+                      ev:factValue ?ref ;
+                      ev:supportedBy/ev:text ?text .
+                BIND (REPLACE(STR(?ref), "^Section ", "") AS ?number)
+                FILTER (!CONTAINS(?text, CONCAT(?number, " ")))
+            }""" ] .
+
+# Every exclusion should be traceable to wording; a gap is worth a warning.
+shp:ExclusionEvidenceShape a sh:NodeShape ;
+    sh:targetClass ins:Exclusion ;
+    sh:property [
+        sh:path ev:supportedBy ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;  # severity belongs to the property shape
+        sh:message "No clause in the document store supports this exclusion." ] .

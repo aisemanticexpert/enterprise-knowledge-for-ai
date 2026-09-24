@@ -1,0 +1,23 @@
+# file: queries/policies_with_holders.rq
+# Every policy with its type, holder, line of business, period and premium.
+PREFIX ent:  <https://ontology.example.com/enterprise/>
+PREFIX ins:  <https://ontology.example.com/insurance/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?policyNumber ?policyType ?holderName ?lineOfBusiness
+       ?effective ?expiry ?premium ?currency
+WHERE {
+  ?policy ins:policyNumber ?policyNumber ;
+          a ?type ;
+          ins:hasPolicyHolder ?holder ;
+          ins:lineOfBusiness ?lob ;
+          ent:effectiveDate ?effective ;
+          ent:expiryDate ?expiry ;
+          ins:premium ?premium ;
+          ent:currency ?currency .
+  ?type rdfs:label ?policyType .
+  ?holder ent:name ?holderName .
+  ?lob skos:prefLabel ?lineOfBusiness .
+}
+ORDER BY ?policyNumber

@@ -1,0 +1,81 @@
+# file: shapes/enterprise-shapes.ttl
+# SHACL shapes for the enterprise layer: parties, agreements, money.
+# Domain shapes (insurance, finance, evidence) live in their own files.
+
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix shp:  <https://ontology.example.com/shapes/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Prefix declarations used by the SPARQL-based constraints below.
+shp:enterprise a owl:Ontology ;
+    rdfs:label "Kestrelford enterprise shapes"@en ;
+    owl:versionInfo "1.0.0" ;
+    sh:declare [ sh:prefix "ent" ;
+        sh:namespace "https://ontology.example.com/enterprise/"^^xsd:anyURI ] .
+
+shp:PartyShape a sh:NodeShape ;
+    sh:targetClass ent:Party ;
+    rdfs:label "Party shape"@en ;
+    # A party is either a person or an organisation - exactly one of them.
+    sh:xone ( [ sh:class ent:Person ] [ sh:class ent:Organization ] ) ;
+    sh:property [
+        sh:path ent:name ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A party must have exactly one non-empty name." ] ;
+    sh:property [
+        sh:path ent:jurisdiction ;
+        sh:maxCount 1 ;
+        sh:in ( "US-NY" "US-CA" "US-TX" "US-FL" "US-IL" "US" "GB" "DE" "IN" ) ;
+        sh:message "Party jurisdiction must be a code from the Jurisdictions scheme." ] ;
+    sh:property [
+        sh:path ent:email ;
+        sh:minCount 1 ;
+        sh:pattern "^[^@\\s]+@example\\.com$" ;
+        sh:severity sh:Warning ;
+        sh:message "A party should have a contact email address at example.com." ] .
+
+shp:AgreementShape a sh:NodeShape ;
+    sh:targetClass ent:Agreement ;
+    rdfs:label "Agreement shape"@en ;
+    sh:property [
+        sh:path ent:effectiveDate ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "An agreement must have exactly one effective date (xsd:date)." ] ;
+    sh:property [
+        sh:path ent:expiryDate ;
+        sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "An agreement may have at most one expiry date (xsd:date)." ] ;
+    sh:property [
+        sh:path ent:hasParty ;
+        sh:minCount 1 ; sh:class ent:Party ;
+        sh:message "An agreement must have at least one party." ] ;
+    # Cross-field rule that plain property shapes cannot express.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Effective date {?start} is after expiry date {?end}." ;
+        sh:prefixes shp:enterprise ;
+        sh:select """
+            SELECT $this ?start ?end
+            WHERE {
+                $this ent:effectiveDate ?start ;
+                      ent:expiryDate ?end .
+                FILTER (?start > ?end)
+            }""" ] .
+
+shp:MonetaryAmountShape a sh:NodeShape ;
+    sh:targetClass ent:MonetaryAmount ;
+    rdfs:label "Monetary amount shape"@en ;
+    sh:property [
+        sh:path ent:amount ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+        sh:message "A monetary amount must have exactly one non-negative decimal amount." ] ;
+    sh:property [
+        sh:path ent:currency ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "USD" "GBP" "EUR" "INR" "JPY" "CHF" ) ;
+        sh:message "Currency must be an approved ISO 4217 code." ] .

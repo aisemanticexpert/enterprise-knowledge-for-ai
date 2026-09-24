@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.venv*
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+**/out
+**/*.db
+**/*.jsonl
+**/*.npy
+kg-data

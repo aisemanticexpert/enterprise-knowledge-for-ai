@@ -1,0 +1,54 @@
+# file: ch04_shacl/intake_shapes.ttl
+# Claim-intake shapes for the Kestrelford first notification of loss feed.
+@prefix ins:     <https://ontology.example.com/insurance/> .
+@prefix shp:     <https://ontology.example.com/shapes/> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+shp:intake a owl:Ontology ;
+    sh:declare [ sh:prefix "ins" ;
+        sh:namespace "https://ontology.example.com/insurance/"^^xsd:anyURI ] .
+
+# Hard rules: a claim that breaks these cannot enter the claims graph.
+shp:ClaimIntakeShape a sh:NodeShape ;
+    sh:targetClass ins:Claim ;
+    sh:property [
+        sh:path ins:claimAmount ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ; sh:minExclusive 0 ;
+        sh:message "Claim amount must be one positive decimal." ] ;
+    sh:property [
+        sh:path ins:claimCurrency ;
+        sh:minCount 1 ;
+        sh:in ( "USD" "GBP" "EUR" "INR" ) ;
+        sh:message "Currency must be USD, GBP, EUR or INR." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Reported {?reported}, before the loss on {?loss}." ;
+        sh:prefixes shp:intake ;
+        sh:select """
+            SELECT $this ?loss ?reported WHERE {
+                $this ins:lossDate ?loss ; ins:reportedDate ?reported .
+                FILTER (?reported < ?loss)
+            }""" ] .
+
+# Soft rule: a handler should look, but the claim may proceed.
+# Severity belongs to the shape that reports: here, the property shape.
+shp:ClaimNarrativeShape a sh:NodeShape ;
+    sh:targetClass ins:Claim ;
+    sh:property [
+        sh:path dcterms:description ;
+        sh:severity sh:Warning ;
+        sh:minCount 1 ; sh:minLength 15 ;
+        sh:message "Loss description is missing or too short to triage." ] .
+
+# Information only: useful for data-quality dashboards.
+shp:ClaimReportedDateShape a sh:NodeShape ;
+    sh:targetClass ins:Claim ;
+    sh:property [
+        sh:path ins:reportedDate ;
+        sh:severity sh:Info ;
+        sh:minCount 1 ;
+        sh:message "No reported date; the SLA clock cannot start." ] .

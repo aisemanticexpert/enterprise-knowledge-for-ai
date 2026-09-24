@@ -1,0 +1,24 @@
+# file: queries/class_hierarchy.rq
+# The class hierarchy of the Kestrelford ontology: every named class with
+# its direct superclass and its depth below a root class.
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?class ?label ?superLabel (COUNT(DISTINCT ?ancestor) AS ?depth)
+WHERE {
+  ?class a owl:Class ;
+         rdfs:label ?label .
+  FILTER (isIRI(?class))
+  OPTIONAL {
+    ?class rdfs:subClassOf ?super .
+    ?super a owl:Class ; rdfs:label ?superLabel .
+    FILTER (isIRI(?super))
+  }
+  OPTIONAL {
+    ?class rdfs:subClassOf+ ?ancestor .
+    ?ancestor a owl:Class .
+    FILTER (isIRI(?ancestor))
+  }
+}
+GROUP BY ?class ?label ?superLabel
+ORDER BY ?depth ?label

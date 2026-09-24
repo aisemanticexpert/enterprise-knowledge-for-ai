@@ -1,0 +1,49 @@
+# file: ch08_standards/kestrelford_catalogue.ttl
+# Standards working together: W3C ORG for the group structure, DCAT 3 and
+# Dublin Core for the dataset catalogue, PROV-O for how a release was made.
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix org:     <http://www.w3.org/ns/org#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix party:   <https://data.example.com/party/> .
+@prefix unit:    <https://data.example.com/unit/> .
+@prefix cat:     <https://data.example.com/catalogue/> .
+
+# --- W3C ORG: who is who in Kestrelford Group
+party:KG a org:FormalOrganization ;
+    skos:prefLabel "Kestrelford Group"@en ;
+    org:hasSubOrganization party:P001 , party:P002 .
+party:P001 a org:FormalOrganization ;
+    skos:prefLabel "Kestrelford Insurance Ltd"@en .
+party:P002 a org:FormalOrganization ;
+    skos:prefLabel "Kestrelford Wealth Ltd"@en .
+unit:enterprise-architecture a org:OrganizationalUnit ;
+    skos:prefLabel "Enterprise Semantic Architecture"@en ;
+    org:unitOf party:KG .
+
+# --- DCAT 3 + Dublin Core: the knowledge graph as a catalogued dataset
+cat:main a dcat:Catalog ;
+    dcterms:title "Kestrelford data catalogue"@en ;
+    dcterms:publisher party:KG ;
+    dcat:dataset cat:kg .
+cat:kg a dcat:Dataset ;
+    dcterms:title "Kestrelford enterprise knowledge graph"@en ;
+    dcterms:description "Policies, claims, parties and portfolios."@en ;
+    dcterms:publisher unit:enterprise-architecture ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    dcat:version "1.0.0" ;
+    dcat:keyword "insurance"@en , "wealth"@en ;
+    dcat:distribution cat:kg-ttl .
+cat:kg-ttl a dcat:Distribution ;
+    dcat:downloadURL <https://data.example.com/downloads/kg-1.0.0.ttl> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> .
+
+# --- PROV-O: how this release was produced
+cat:kg prov:wasGeneratedBy cat:build-2026-09-24 ;
+    prov:wasAttributedTo unit:enterprise-architecture .
+cat:build-2026-09-24 a prov:Activity ;
+    prov:startedAtTime "2026-09-24T06:00:00Z"^^xsd:dateTime ;
+    prov:used <https://data.example.com/source/policies.csv> ,
+              <https://data.example.com/source/claims.csv> .

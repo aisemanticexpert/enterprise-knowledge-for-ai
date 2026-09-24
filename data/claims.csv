@@ -1,0 +1,11 @@
+claim_id,policy_number,claimant_id,loss_date,reported_date,amount,currency,status,description
+CLM-2001,POL-1001,P003,2026-02-14,2026-02-16,245000.00,USD,Open,Roof collapse under snow load at the Chicago distribution centre
+CLM-2002,POL-1002,P003,2026-04-03,2026-04-10,18500.00,USD,Closed,Customer slipped on a wet floor in a Brambleway store
+CLM-2003,POL-1005,P004,2026-05-02,2026-05-02,138000.00,GBP,Open,Ransomware attack encrypted the booking platform
+CLM-2004,POL-1007,P010,2026-07-21,2026-07-22,12400.00,USD,Closed,Burst pipe caused water damage to the kitchen
+CLM-2005,POL-1012,P009,2026-08-03,2026-08-05,312500.00,USD,InReview,Windstorm damage to clinic roof and plant room
+CLM-2006,POL-1009,P011,2026-07-09,2026-07-11,145000.00,INR,Closed,Rear-end collision on the Mumbai-Pune expressway
+CLM-2007,POL-1004,P006,2026-04-18,2026-04-19,56000.00,EUR,Open,Electrical fire in the Hamburg warehouse loading bay
+CLM-2008,POL-1010,P012,2026-02-27,2026-03-02,3200.00,EUR,Closed,Hail damage to vehicle bodywork
+CLM-2009,POL-1011,P013,2026-01-12,2026-01-20,8800.00,USD,Denied,Foundation cracking attributed to earth movement
+CLM-2010,POL-1006,P015,2026-06-30,2026-07-06,41000.00,USD,Open,Third-party food-related illness allegation

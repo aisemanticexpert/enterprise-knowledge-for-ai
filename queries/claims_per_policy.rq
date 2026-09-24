@@ -1,0 +1,17 @@
+# file: queries/claims_per_policy.rq
+# Number of claims and total amount claimed per policy. Amounts are summed
+# per claim currency, never across currencies.
+PREFIX ent: <https://ontology.example.com/enterprise/>
+PREFIX ins: <https://ontology.example.com/insurance/>
+
+SELECT ?policyNumber ?holderName ?claimCurrency
+       (COUNT(?claim) AS ?claims) (SUM(?amount) AS ?totalClaimed)
+WHERE {
+  ?claim ins:claimAgainst ?policy ;
+         ins:claimAmount ?amount ;
+         ins:claimCurrency ?claimCurrency .
+  ?policy ins:policyNumber ?policyNumber ;
+          ins:hasPolicyHolder/ent:name ?holderName .
+}
+GROUP BY ?policyNumber ?holderName ?claimCurrency
+ORDER BY DESC(?claims) ?policyNumber

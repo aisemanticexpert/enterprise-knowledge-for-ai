@@ -1,0 +1,25 @@
+# file: queries/policyholder_exposures.rq
+# Cross-domain question: which Kestrelford Wealth portfolios are exposed to
+# instruments issued by organisations that are also Kestrelford Insurance
+# policyholders - and what open claims do those organisations have?
+PREFIX ent: <https://ontology.example.com/enterprise/>
+PREFIX ins: <https://ontology.example.com/insurance/>
+PREFIX fin: <https://ontology.example.com/finance/>
+
+SELECT ?portfolioName ?ownerName ?instrumentName ?weight ?issuerName
+       (COUNT(DISTINCT ?policy) AS ?policiesHeld)
+       (COUNT(DISTINCT ?claim) AS ?claimsAgainstIssuer)
+WHERE {
+  ?portfolio ent:name ?portfolioName ;
+             fin:ownedBy/ent:name ?ownerName ;
+             fin:holdsPosition ?position .
+  ?position fin:positionIn ?instrument ;
+            fin:portfolioWeight ?weight .
+  ?instrument ent:name ?instrumentName ;
+              fin:issuedBy ?issuer .
+  ?issuer ent:name ?issuerName .
+  ?policy ins:hasPolicyHolder ?issuer .
+  OPTIONAL { ?claim ins:claimAgainst ?policy . }
+}
+GROUP BY ?portfolioName ?ownerName ?instrumentName ?weight ?issuerName
+ORDER BY ?portfolioName DESC(?weight)

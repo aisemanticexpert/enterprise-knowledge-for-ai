@@ -1,0 +1,31 @@
+# file: rules/finance-rules.ttl
+# SHACL-AF rules for the finance layer (Kestrelford Wealth).
+
+@prefix fin:  <https://ontology.example.com/finance/> .
+@prefix rul:  <https://ontology.example.com/rules/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+rul:finance a owl:Ontology ;
+    rdfs:label "Kestrelford finance rules"@en ;
+    owl:versionInfo "1.0.0" ;
+    sh:declare [ sh:prefix "fin" ;
+        sh:namespace "https://ontology.example.com/finance/"^^xsd:anyURI ] .
+
+# A position worth more than 20 per cent of its portfolio is concentrated.
+# The threshold is set by the Kestrelford Wealth investment policy statement.
+rul:ConcentratedPositionRule a sh:NodeShape ;
+    sh:targetClass fin:Position ;
+    rdfs:label "Concentrated position rule"@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        rdfs:label "Classify positions above 20% weight"@en ;
+        sh:prefixes rul:finance ;
+        sh:construct """
+            CONSTRUCT { $this a fin:ConcentratedPosition . }
+            WHERE {
+                $this fin:portfolioWeight ?weight .
+                FILTER (?weight > 0.20)
+            }""" ] .

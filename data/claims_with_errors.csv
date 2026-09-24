@@ -1,0 +1,5 @@
+claim_id,policy_number,claimant_id,loss_date,reported_date,amount,currency,status,description
+CLM-9001,POL-1001,P003,2026-03-02,2026-03-03,-500.00,USD,Open,Negative amount entered by mistake
+CLM-9002,POL-1004,P006,2026-05-11,2026-05-12,7300.00,XYZ,Open,Unknown currency code
+CLM-9003,POL-12,P010,2026-06-01,2026-06-02,2500.00,USD,Open,Refers to a policy number that does not exist
+CLM-9004,POL-1001,P003,2025-06-01,2026-06-03,9100.00,USD,Open,Loss date before the policy incepted

@@ -1,0 +1,124 @@
+# file: ontology/evidence.ttl
+# Evidence layer: source documents, the chunks cut from them and the facts
+# extracted from those chunks. Aligned with W3C PROV-O so that every fact
+# can say where it came from and how it was produced.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix ev:      <https://ontology.example.com/evidence/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.example.com/evidence> a owl:Ontology ;
+    owl:imports <https://ontology.example.com/enterprise> ;
+    owl:versionIRI <https://ontology.example.com/evidence/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Evidence Ontology"@en ;
+    dcterms:description "Source documents, chunks and extracted facts, with PROV-O provenance, for evidence-grounded retrieval and answers."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:label "Kestrelford Evidence Ontology"@en .
+
+# ---------------------------------------------------------------- classes
+
+ev:SourceDocument a owl:Class ;
+    rdfs:subClassOf ent:Document , prov:Entity ;
+    rdfs:label "Source document"@en ;
+    skos:definition "A specific version of a document, such as a policy wording, from which chunks and facts are taken."@en .
+
+ev:Chunk a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Chunk"@en ;
+    skos:definition "A contiguous passage of a source document, with its position, that is indexed for retrieval and cited as evidence."@en .
+
+ev:ExtractedFact a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Extracted fact"@en ;
+    skos:definition "A statement taken from text by a person or program, recorded with the chunk that supports it."@en .
+
+ev:ExtractionActivity a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Extraction activity"@en ;
+    skos:definition "One run of a chunking or extraction process, recorded so that its outputs can be traced and repeated."@en .
+
+ev:SourceDocument owl:disjointWith ev:Chunk , ev:ExtractedFact .
+ev:Chunk owl:disjointWith ev:ExtractedFact .
+
+# ------------------------------------------------------- object properties
+
+ev:inDocument a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:label "in document"@en ;
+    skos:definition "Relates a chunk to the single source document it was cut from."@en ;
+    rdfs:domain ev:Chunk ;
+    rdfs:range ev:SourceDocument .
+
+ev:supportedBy a owl:ObjectProperty ;
+    rdfs:label "supported by"@en ;
+    skos:definition "Relates a fact, or any resource asserted from text, to a chunk whose text supports it."@en ;
+    rdfs:comment "No rdfs:domain: graph resources of any type may cite supporting chunks."@en ;
+    rdfs:range ev:Chunk .
+
+ev:factSubject a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "fact subject"@en ;
+    skos:definition "Relates an extracted fact to the resource it is about."@en ;
+    rdfs:comment "No rdfs:range: a fact can be about a resource of any type."@en ;
+    rdfs:domain ev:ExtractedFact .
+
+ev:factPredicate a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "fact predicate"@en ;
+    skos:definition "Relates an extracted fact to the ontology property it asserts."@en ;
+    rdfs:domain ev:ExtractedFact ;
+    rdfs:range rdf:Property .
+
+ev:factObject a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "fact object"@en ;
+    skos:definition "Relates an extracted fact to the resource it asserts as the value, when the value is a resource rather than a literal."@en ;
+    rdfs:domain ev:ExtractedFact .
+
+# --------------------------------------------------------- data properties
+
+ev:text a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "text"@en ;
+    skos:definition "The exact text of a chunk, as indexed and as shown to a language model."@en ;
+    rdfs:domain ev:Chunk ;
+    rdfs:range xsd:string .
+
+ev:pageNumber a owl:DatatypeProperty ;
+    rdfs:label "page number"@en ;
+    skos:definition "The page of the source document on which a chunk starts, counting from 1."@en ;
+    rdfs:domain ev:Chunk ;
+    rdfs:range xsd:integer .
+
+ev:sectionTitle a owl:DatatypeProperty ;
+    rdfs:label "section title"@en ;
+    skos:definition "The heading of the document section that contains a chunk."@en ;
+    rdfs:domain ev:Chunk ;
+    rdfs:range xsd:string .
+
+ev:chunkIndex a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "chunk index"@en ;
+    skos:definition "The position of a chunk within its document, counting from 0."@en ;
+    rdfs:domain ev:Chunk ;
+    rdfs:range xsd:integer .
+
+ev:documentVersion a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "document version"@en ;
+    skos:definition "The version label of a source document, such as an edition date or form number."@en ;
+    rdfs:domain ev:SourceDocument ;
+    rdfs:range xsd:string .
+
+ev:factValue a owl:DatatypeProperty ;
+    rdfs:label "fact value"@en ;
+    skos:definition "The literal value asserted by an extracted fact, when its object is a value rather than a resource."@en ;
+    rdfs:domain ev:ExtractedFact .
+
+ev:confidence a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "confidence"@en ;
+    skos:definition "A score between 0 and 1 expressing how confident the extractor was in a fact."@en ;
+    rdfs:domain ev:ExtractedFact ;
+    rdfs:range xsd:decimal .

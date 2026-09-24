@@ -1,0 +1,19 @@
+# file: queries/policies_in_force.rq
+# Policies in force on a given date, with their holder's jurisdiction.
+# Change the date in VALUES to ask about another day.
+PREFIX ent: <https://ontology.example.com/enterprise/>
+PREFIX ins: <https://ontology.example.com/insurance/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?policyNumber ?holderName ?jurisdiction ?effective ?expiry
+WHERE {
+  VALUES ?asOf { "2027-01-01"^^xsd:date }
+  ?policy ins:policyNumber ?policyNumber ;
+          ent:effectiveDate ?effective ;
+          ent:expiryDate ?expiry ;
+          ins:hasPolicyHolder ?holder .
+  ?holder ent:name ?holderName ;
+          ent:jurisdiction ?jurisdiction .
+  FILTER (?effective <= ?asOf && ?asOf <= ?expiry)
+}
+ORDER BY ?policyNumber

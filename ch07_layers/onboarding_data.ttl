@@ -1,0 +1,21 @@
+# file: ch07_layers/onboarding_data.ttl
+# Mandates from the onboarding system. Clients are the enterprise party IRIs.
+@prefix onb: <https://ontology.example.com/wealth/onboarding/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix mandate: <https://data.example.com/mandate/> .
+@prefix party: <https://data.example.com/party/> .
+
+mandate:MAN-0501 a onb:InvestmentMandate ;
+    onb:mandateClient party:P010 ;
+    onb:riskProfile 4 ;
+    onb:signedOn "2025-11-03"^^xsd:date .
+
+mandate:MAN-0502 a onb:InvestmentMandate ;
+    onb:mandateClient party:P011 ;
+    onb:riskProfile 3 ;
+    onb:signedOn "2026-01-20"^^xsd:date .
+
+mandate:MAN-0503 a onb:InvestmentMandate ;
+    onb:mandateClient party:P014 ;
+    onb:riskProfile 2 ;
+    onb:signedOn "2026-02-11"^^xsd:date .

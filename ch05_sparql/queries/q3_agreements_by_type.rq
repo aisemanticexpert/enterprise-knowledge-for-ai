@@ -1,0 +1,14 @@
+# file: ch05_sparql/queries/q3_agreements_by_type.rq
+# Agreements of every kind, counted by their specific class.
+# The path rdf:type, then zero or more rdfs:subClassOf steps, walks up the
+# class hierarchy at query time, so no reasoner is needed.
+PREFIX ent:  <https://ontology.example.com/enterprise/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?type (COUNT(DISTINCT ?agreement) AS ?agreements)
+WHERE {
+  ?agreement a ?type .
+  ?type rdfs:subClassOf* ent:Agreement .
+}
+GROUP BY ?type
+ORDER BY DESC(?agreements) ?type

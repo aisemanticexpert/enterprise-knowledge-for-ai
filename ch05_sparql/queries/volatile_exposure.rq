@@ -1,0 +1,31 @@
+# file: ch05_sparql/queries/volatile_exposure.rq
+# Commercial policyholders whose securities, held in Kestrelford Wealth
+# client portfolios, are more volatile than a threshold. One question that
+# spans the insurance, commercial and finance layers of the ontology.
+PREFIX ent:  <https://ontology.example.com/enterprise/>
+PREFIX ins:  <https://ontology.example.com/insurance/>
+PREFIX com:  <https://ontology.example.com/commercial/>
+PREFIX fin:  <https://ontology.example.com/finance/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?holderName ?policyNumber ?policyType ?instrumentName ?volatility
+       ?portfolioName
+WHERE {
+  VALUES ?threshold { 0.80 }
+  # insurance side: any kind of commercial policy, found via the hierarchy
+  ?policy a ?type ;
+          ins:policyNumber ?policyNumber ;
+          ins:hasPolicyHolder ?holder .
+  ?type rdfs:subClassOf* com:CommercialPolicy ;
+        rdfs:label ?policyType .
+  ?holder ent:name ?holderName .
+  # finance side: volatile instruments issued by that same party
+  ?instrument fin:issuedBy ?holder ;
+              fin:volatilityScore ?volatility ;
+              ent:name ?instrumentName .
+  FILTER (?volatility > ?threshold)
+  # ... that a client portfolio actually holds
+  ?portfolio fin:holdsPosition/fin:positionIn ?instrument ;
+             ent:name ?portfolioName .
+}
+ORDER BY DESC(?volatility) ?policyNumber

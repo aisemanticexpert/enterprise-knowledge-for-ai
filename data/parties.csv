@@ -1,0 +1,16 @@
+party_id,party_type,name,email,city,jurisdiction
+P001,Organization,Kestrelford Insurance Ltd,underwriting.kestrelford@example.com,London,GB
+P002,Organization,Kestrelford Wealth Ltd,clientservice.kestrelford@example.com,London,GB
+P003,Organization,Brambleway Retail Inc,risk.brambleway@example.com,Chicago,US-IL
+P004,Organization,Wrenfield Air Ltd,insurance.wrenfield@example.com,Manchester,GB
+P005,Organization,Tallowmere Bank plc,treasury.tallowmere@example.com,Edinburgh,GB
+P006,Organization,Quillmarsh Logistik GmbH,versicherung.quillmarsh@example.com,Hamburg,DE
+P007,Organization,Saffronreach Software Pvt Ltd,finance.saffronreach@example.com,Bengaluru,IN
+P008,Organization,Copperdell Foods LLC,operations.copperdell@example.com,Austin,US-TX
+P009,Organization,Marrowbank Clinics LLC,facilities.marrowbank@example.com,Miami,US-FL
+P010,Person,Amelia Thornbury,amelia.thornbury@example.com,New York,US-NY
+P011,Person,Rohan Mehta,rohan.mehta@example.com,Pune,IN
+P012,Person,Clara Weissmann,clara.weissmann@example.com,Munich,DE
+P013,Person,Daniel Okafor,daniel.okafor@example.com,San Jose,US-CA
+P014,Person,Harriet Lowe,harriet.lowe@example.com,Bristol,GB
+P015,Person,Marcus Delgado,marcus.delgado@example.com,Dallas,US-TX

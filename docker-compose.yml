@@ -1,0 +1,55 @@
+# Companion code for "Enterprise Knowledge for AI" with Docker Compose.
+#
+#   docker compose build
+#   docker compose run --rm book                       # a shell in /app
+#   docker compose run --rm book python ch05_sparql/explore.py
+#   docker compose run --rm book python dev/run_all_offline.py
+#
+# Optional services:
+#   docker compose up -d oxigraph   Oxigraph SPARQL server on localhost:7878
+#   docker compose up -d mock       offline mock OpenAI server on localhost:8765
+#
+# Point the book container at them with -e (or in .env):
+#   -e EKAI_STORE=http
+#   -e EKAI_SPARQL_QUERY_URL=http://oxigraph:7878/query
+#   -e EKAI_SPARQL_UPDATE_URL=http://oxigraph:7878/update
+#   -e OPENAI_API_KEY=sk-test -e OPENAI_BASE_URL=http://mock:8765/v1
+# See the README ("Docker") for loading data into Oxigraph.
+name: ekai
+
+services:
+  book:
+    build: .
+    image: ekai-book
+    working_dir: /app
+    volumes:
+      - .:/app
+    env_file:
+      - path: .env
+        required: false
+    stdin_open: true
+    tty: true
+
+  oxigraph:
+    image: ghcr.io/oxigraph/oxigraph
+    # The union default graph makes Oxigraph behave like Neptune and like
+    # ekai.store.LocalStore: plain triple patterns see every named graph.
+    command: serve --location /data --bind 0.0.0.0:7878 --union-default-graph
+    ports:
+      - "7878:7878"
+    volumes:
+      - kg-data:/data
+
+  mock:
+    build: .
+    image: ekai-book
+    working_dir: /app
+    command: python dev/mock_openai_server.py
+    environment:
+      MOCKOAI_HOST: 0.0.0.0
+      MOCKOAI_PORT: "8765"
+    ports:
+      - "8765:8765"
+
+volumes:
+  kg-data:

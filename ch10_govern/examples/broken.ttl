@@ -1,0 +1,23 @@
+# file: ch10_govern/examples/broken.ttl
+# A deliberately broken fragment for testing the ontology linter.
+@prefix ins:  <https://ontology.example.com/insurance/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ins:Policy a owl:Class ; rdfs:label "Policy"@en ;
+    skos:definition "An insurance contract."@en ;
+    rdfs:subClassOf ins:Contract .
+ins:Contract a owl:Class ; rdfs:label "Contract"@en ;
+    skos:definition "A binding agreement."@en ;
+    rdfs:subClassOf ins:Policy .
+ins:broker_commission a owl:Class ; rdfs:label "Broker commission"@en .
+ins:premium a owl:DatatypeProperty ; rdfs:label "premium"@en ;
+    skos:definition "Price of the policy."@en ;
+    rdfs:domain ins:Policy ; rdfs:range ins:MonetaryAmount .
+ins:renewalOf a owl:ObjectProperty ; rdfs:label "renewal of"@en ;
+    skos:definition "The policy that this policy renews."@en ;
+    rdfs:domain ins:Policy ; rdfs:range ins:Policy ;
+    owl:deprecated true .
+ins:Policy ins:reviewedBy "Underwriting" .

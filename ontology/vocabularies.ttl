@@ -1,0 +1,207 @@
+# file: ontology/vocabularies.ttl
+# Reference data as SKOS concept schemes: lines of business, claim statuses,
+# currencies (ISO 4217 subset), jurisdictions and instrument asset classes.
+# skos:notation holds the code that appears in source systems and CSV files.
+
+@prefix voc:     <https://ontology.example.com/vocab/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.example.com/vocab> a owl:Ontology ;
+    owl:versionIRI <https://ontology.example.com/vocab/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Reference Vocabularies"@en ;
+    dcterms:description "SKOS concept schemes for reference data shared across Kestrelford Group."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    rdfs:label "Kestrelford Reference Vocabularies"@en .
+
+# ------------------------------------------------------ lines of business
+
+voc:LinesOfBusiness a skos:ConceptScheme ;
+    skos:prefLabel "Lines of business"@en ;
+    skos:definition "The lines of business in which Kestrelford Insurance writes policies."@en ;
+    skos:hasTopConcept voc:CommercialLines , voc:PersonalLines .
+
+voc:CommercialLines a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:topConceptOf voc:LinesOfBusiness ;
+    skos:prefLabel "Commercial lines"@en ; skos:notation "COMM" ;
+    skos:definition "Insurance sold to businesses and other organisations."@en .
+
+voc:PersonalLines a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:topConceptOf voc:LinesOfBusiness ;
+    skos:prefLabel "Personal lines"@en ; skos:notation "PERS" ;
+    skos:definition "Insurance sold to individuals and households."@en .
+
+voc:CommercialProperty a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:broader voc:CommercialLines ;
+    skos:prefLabel "Commercial property"@en ; skos:notation "CP" ;
+    skos:altLabel "Property damage and business interruption"@en ;
+    skos:definition "Cover for an organisation's buildings, contents and loss of income."@en .
+
+voc:GeneralLiability a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:broader voc:CommercialLines ;
+    skos:prefLabel "General liability"@en ; skos:notation "GL" ;
+    skos:altLabel "Public liability"@en-GB ;
+    skos:definition "Cover for an organisation's liability to third parties for injury or damage."@en .
+
+voc:Cyber a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:broader voc:CommercialLines ;
+    skos:prefLabel "Cyber"@en ; skos:notation "CY" ;
+    skos:altLabel "Cyber liability"@en ;
+    skos:definition "Cover for data breach, network interruption and cyber extortion."@en .
+
+voc:Homeowners a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:broader voc:PersonalLines ;
+    skos:prefLabel "Homeowners"@en ; skos:notation "HO" ;
+    skos:altLabel "Home insurance"@en-GB ;
+    skos:definition "Cover for a private home, its contents and household liability."@en .
+
+voc:Motor a skos:Concept ;
+    skos:inScheme voc:LinesOfBusiness ; skos:broader voc:PersonalLines ;
+    skos:prefLabel "Motor"@en ; skos:notation "MO" ;
+    skos:altLabel "Auto"@en-US ;
+    skos:definition "Cover for private vehicles and the liability of driving them."@en .
+
+# ---------------------------------------------------------- claim status
+
+voc:ClaimStatuses a skos:ConceptScheme ;
+    skos:prefLabel "Claim statuses"@en ;
+    skos:definition "The stages a claim passes through from notification to closure."@en ;
+    skos:hasTopConcept voc:ClaimOpen , voc:ClaimInReview , voc:ClaimClosed ,
+        voc:ClaimDenied .
+
+voc:ClaimOpen a skos:Concept ;
+    skos:inScheme voc:ClaimStatuses ; skos:topConceptOf voc:ClaimStatuses ;
+    skos:prefLabel "Open"@en ; skos:notation "Open" ;
+    skos:definition "The claim has been notified and is being handled."@en .
+
+voc:ClaimInReview a skos:Concept ;
+    skos:inScheme voc:ClaimStatuses ; skos:topConceptOf voc:ClaimStatuses ;
+    skos:prefLabel "In review"@en ; skos:notation "InReview" ;
+    skos:definition "The claim is being investigated or referred for a coverage decision."@en .
+
+voc:ClaimClosed a skos:Concept ;
+    skos:inScheme voc:ClaimStatuses ; skos:topConceptOf voc:ClaimStatuses ;
+    skos:prefLabel "Closed"@en ; skos:notation "Closed" ;
+    skos:definition "The claim has been settled and no further payment is expected."@en .
+
+voc:ClaimDenied a skos:Concept ;
+    skos:inScheme voc:ClaimStatuses ; skos:topConceptOf voc:ClaimStatuses ;
+    skos:prefLabel "Denied"@en ; skos:notation "Denied" ;
+    skos:definition "The claim has been declined because the loss is not covered."@en .
+
+# --------------------------------------------------- currencies (ISO 4217)
+
+voc:Currencies a skos:ConceptScheme ;
+    skos:prefLabel "Currencies"@en ;
+    skos:definition "The subset of ISO 4217 currencies used by Kestrelford Group."@en ;
+    skos:hasTopConcept voc:USD , voc:GBP , voc:EUR , voc:INR , voc:JPY , voc:CHF .
+
+voc:USD a skos:Concept ; skos:inScheme voc:Currencies ;
+    skos:topConceptOf voc:Currencies ;
+    skos:prefLabel "US dollar"@en ; skos:notation "USD" ;
+    skos:definition "The currency of the United States."@en .
+
+voc:GBP a skos:Concept ; skos:inScheme voc:Currencies ;
+    skos:topConceptOf voc:Currencies ;
+    skos:prefLabel "Pound sterling"@en ; skos:notation "GBP" ;
+    skos:definition "The currency of the United Kingdom."@en .
+
+voc:EUR a skos:Concept ; skos:inScheme voc:Currencies ;
+    skos:topConceptOf voc:Currencies ;
+    skos:prefLabel "Euro"@en ; skos:notation "EUR" ;
+    skos:definition "The currency of the euro area, including Germany."@en .
+
+voc:INR a skos:Concept ; skos:inScheme voc:Currencies ;
+    skos:topConceptOf voc:Currencies ;
+    skos:prefLabel "Indian rupee"@en ; skos:notation "INR" ;
+    skos:definition "The currency of India."@en .
+
+voc:JPY a skos:Concept ; skos:inScheme voc:Currencies ;
+    skos:topConceptOf voc:Currencies ;
+    skos:prefLabel "Japanese yen"@en ; skos:notation "JPY" ;
+    skos:definition "The currency of Japan."@en .
+
+voc:CHF a skos:Concept ; skos:inScheme voc:Currencies ;
+    skos:topConceptOf voc:Currencies ;
+    skos:prefLabel "Swiss franc"@en ; skos:notation "CHF" ;
+    skos:definition "The currency of Switzerland."@en .
+
+# ----------------------------------------------------------- jurisdictions
+
+voc:Jurisdictions a skos:ConceptScheme ;
+    skos:prefLabel "Jurisdictions"@en ;
+    skos:definition "Legal jurisdictions in which Kestrelford Group operates. US states are narrower than the United States."@en ;
+    skos:hasTopConcept voc:US , voc:GB , voc:DE , voc:IN .
+
+voc:US a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:topConceptOf voc:Jurisdictions ;
+    skos:prefLabel "United States"@en ; skos:notation "US" ;
+    skos:definition "The United States of America at federal level."@en .
+
+voc:US-NY a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:broader voc:US ; skos:prefLabel "New York"@en ; skos:notation "US-NY" ;
+    skos:definition "The State of New York."@en .
+
+voc:US-CA a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:broader voc:US ; skos:prefLabel "California"@en ; skos:notation "US-CA" ;
+    skos:definition "The State of California."@en .
+
+voc:US-TX a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:broader voc:US ; skos:prefLabel "Texas"@en ; skos:notation "US-TX" ;
+    skos:definition "The State of Texas."@en .
+
+voc:US-FL a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:broader voc:US ; skos:prefLabel "Florida"@en ; skos:notation "US-FL" ;
+    skos:definition "The State of Florida."@en .
+
+voc:US-IL a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:broader voc:US ; skos:prefLabel "Illinois"@en ; skos:notation "US-IL" ;
+    skos:definition "The State of Illinois."@en .
+
+voc:GB a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:topConceptOf voc:Jurisdictions ;
+    skos:prefLabel "United Kingdom"@en ; skos:notation "GB" ;
+    skos:definition "The United Kingdom of Great Britain and Northern Ireland."@en .
+
+voc:DE a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:topConceptOf voc:Jurisdictions ;
+    skos:prefLabel "Germany"@en ; skos:prefLabel "Deutschland"@de ;
+    skos:notation "DE" ;
+    skos:definition "The Federal Republic of Germany."@en .
+
+voc:IN a skos:Concept ; skos:inScheme voc:Jurisdictions ;
+    skos:topConceptOf voc:Jurisdictions ;
+    skos:prefLabel "India"@en ; skos:notation "IN" ;
+    skos:definition "The Republic of India."@en .
+
+# ----------------------------------------------------------- asset classes
+
+voc:AssetClasses a skos:ConceptScheme ;
+    skos:prefLabel "Asset classes"@en ;
+    skos:definition "Broad asset classes used by Kestrelford Wealth to group instruments."@en ;
+    skos:hasTopConcept voc:AssetClassEquity , voc:AssetClassFixedIncome ,
+        voc:AssetClassDerivative , voc:AssetClassCash .
+
+voc:AssetClassEquity a skos:Concept ; skos:inScheme voc:AssetClasses ;
+    skos:topConceptOf voc:AssetClasses ;
+    skos:prefLabel "Equity"@en ; skos:notation "EQ" ;
+    skos:definition "Ownership interests in companies, such as shares."@en .
+
+voc:AssetClassFixedIncome a skos:Concept ; skos:inScheme voc:AssetClasses ;
+    skos:topConceptOf voc:AssetClasses ;
+    skos:prefLabel "Fixed income"@en ; skos:notation "FI" ;
+    skos:altLabel "Bonds"@en ;
+    skos:definition "Debt instruments that pay interest, such as bonds and notes."@en .
+
+voc:AssetClassDerivative a skos:Concept ; skos:inScheme voc:AssetClasses ;
+    skos:topConceptOf voc:AssetClasses ;
+    skos:prefLabel "Derivatives"@en ; skos:notation "DV" ;
+    skos:definition "Instruments whose value depends on an underlying asset, such as options."@en .
+
+voc:AssetClassCash a skos:Concept ; skos:inScheme voc:AssetClasses ;
+    skos:topConceptOf voc:AssetClasses ;
+    skos:prefLabel "Cash and equivalents"@en ; skos:notation "CA" ;
+    skos:definition "Cash and very short-term deposits."@en .

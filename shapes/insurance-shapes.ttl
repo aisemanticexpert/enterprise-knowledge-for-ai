@@ -1,0 +1,157 @@
+# file: shapes/insurance-shapes.ttl
+# SHACL shapes for insurance policies, coverages, exclusions and claims.
+
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix ins:  <https://ontology.example.com/insurance/> .
+@prefix com:  <https://ontology.example.com/commercial/> .
+@prefix voc:  <https://ontology.example.com/vocab/> .
+@prefix shp:  <https://ontology.example.com/shapes/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+shp:insurance a owl:Ontology ;
+    rdfs:label "Kestrelford insurance shapes"@en ;
+    owl:versionInfo "1.0.0" ;
+    sh:declare [ sh:prefix "ent" ;
+        sh:namespace "https://ontology.example.com/enterprise/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "ins" ;
+        sh:namespace "https://ontology.example.com/insurance/"^^xsd:anyURI ] .
+
+shp:InsurancePolicyShape a sh:NodeShape ;
+    sh:targetClass ins:InsurancePolicy ;
+    rdfs:label "Insurance policy shape"@en ;
+    sh:property [
+        sh:path ins:policyNumber ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^POL-[0-9]{4,}$" ;
+        sh:message "Policy number must be POL- followed by at least four digits." ] ;
+    sh:property [
+        sh:path ins:hasPolicyHolder ;
+        sh:minCount 1 ; sh:class ent:Party ;
+        sh:message "A policy must have at least one policyholder who is a known party." ] ;
+    sh:property [
+        sh:path ins:underwrittenBy ;
+        sh:maxCount 1 ; sh:class ent:Organization ;
+        sh:message "A policy is underwritten by at most one insurer organisation." ] ;
+    sh:property [
+        sh:path ins:lineOfBusiness ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class skos:Concept ;
+        sh:message "A policy must have exactly one line of business concept." ] ;
+    sh:property [
+        # A path through the vocabulary: the concept must be in the right scheme.
+        sh:path ( ins:lineOfBusiness skos:inScheme ) ;
+        sh:hasValue voc:LinesOfBusiness ;
+        sh:message "Line of business must come from the Lines of business scheme." ] ;
+    sh:property [
+        sh:path ins:premium ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ; sh:minExclusive 0 ;
+        sh:message "Premium must be one positive decimal amount." ] ;
+    sh:property [
+        sh:path ent:currency ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "USD" "GBP" "EUR" "INR" "JPY" "CHF" ) ;
+        sh:message "Policy currency must be an approved ISO 4217 code." ] ;
+    sh:property [
+        sh:path ins:hasCoverage ;
+        sh:minCount 1 ; sh:class ins:Coverage ;
+        sh:message "A policy must grant at least one coverage." ] .
+
+shp:CommercialPolicyShape a sh:NodeShape ;
+    sh:targetClass com:CommercialPolicy ;
+    rdfs:label "Commercial policy shape"@en ;
+    sh:property [
+        sh:path ins:hasPolicyHolder ;
+        sh:class ent:Organization ;
+        sh:message "A commercial policy must be held by an organisation." ] .
+
+shp:CoverageShape a sh:NodeShape ;
+    sh:targetClass ins:Coverage ;
+    rdfs:label "Coverage shape"@en ;
+    sh:property [
+        sh:path ent:name ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A coverage must have exactly one name." ] ;
+    sh:property [
+        sh:path ins:hasLimit ;
+        sh:minCount 1 ; sh:class ins:Limit ;
+        sh:message "A coverage must have at least one limit." ] ;
+    sh:property [
+        sh:path ins:hasDeductible ;
+        sh:maxCount 1 ; sh:class ins:Deductible ;
+        sh:message "A coverage may have at most one deductible." ] .
+
+shp:ExclusionShape a sh:NodeShape ;
+    sh:targetClass ins:Exclusion ;
+    rdfs:label "Exclusion shape"@en ;
+    sh:property [
+        sh:path ent:name ;
+        sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "An exclusion must have a name." ] ;
+    sh:property [
+        sh:path ins:clauseReference ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "An exclusion should cite the clause of the wording it comes from." ] .
+
+shp:ClaimShape a sh:NodeShape ;
+    sh:targetClass ins:Claim ;
+    rdfs:label "Claim shape"@en ;
+    sh:property [
+        sh:path ins:claimAgainst ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class ins:InsurancePolicy ;
+        sh:message "A claim must refer to exactly one existing insurance policy." ] ;
+    sh:property [
+        sh:path ins:hasClaimant ;
+        sh:minCount 1 ; sh:class ent:Party ;
+        sh:message "A claim must have a claimant who is a known party." ] ;
+    sh:property [
+        sh:path ins:claimAmount ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ; sh:minExclusive 0 ;
+        sh:message "Claim amount must be one positive decimal." ] ;
+    sh:property [
+        sh:path ins:claimCurrency ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "USD" "GBP" "EUR" "INR" "JPY" "CHF" ) ;
+        sh:message "Claim currency must be an approved ISO 4217 code." ] ;
+    sh:property [
+        sh:path ins:lossDate ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "A claim must have exactly one loss date (xsd:date)." ] ;
+    sh:property [
+        # Checks the referenced policy really exists in the policy register.
+        # (RDFS inference alone would happily type an unknown IRI as a policy
+        # because of the rdfs:range of ins:claimAgainst.)
+        sh:path ( ins:claimAgainst ins:policyNumber ) ;
+        sh:minCount 1 ;
+        sh:message "A claim must refer to a policy that exists in the policy register." ] ;
+    sh:property [
+        sh:path ( ins:claimStatus skos:inScheme ) ;
+        sh:hasValue voc:ClaimStatuses ;
+        sh:message "Claim status must come from the Claim statuses scheme." ] .
+
+# A loss outside the policy period is suspicious but may be legitimate (for
+# example a late-reported loss under an earlier term), so this shape only
+# warns. In SHACL, severity belongs to the shape, hence a separate shape.
+shp:ClaimPolicyPeriodShape a sh:NodeShape ;
+    sh:targetClass ins:Claim ;
+    rdfs:label "Claim within policy period shape"@en ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Loss date {?loss} is outside the policy period {?start} to {?end}." ;
+        sh:prefixes shp:insurance ;
+        sh:select """
+            SELECT $this ?loss ?start ?end
+            WHERE {
+                $this ins:lossDate ?loss ;
+                      ins:claimAgainst ?policy .
+                ?policy ent:effectiveDate ?start ;
+                        ent:expiryDate ?end .
+                FILTER (?loss < ?start || ?loss > ?end)
+            }""" ] .

@@ -1,0 +1,30 @@
+# file: queries/coverage_lookup.rq
+# Coverages of one policy with limits, deductibles and any exclusions that
+# apply to them. Change the policy number in VALUES to look up another policy.
+PREFIX ent: <https://ontology.example.com/enterprise/>
+PREFIX ins: <https://ontology.example.com/insurance/>
+
+SELECT ?policyNumber ?coverage ?limitName ?limit ?deductible ?currency
+       ?exclusion ?clause
+WHERE {
+  VALUES ?policyNumber { "POL-1001" }
+  ?policy ins:policyNumber ?policyNumber ;
+          ins:hasCoverage ?cov .
+  ?cov ent:name ?coverage ;
+       ins:hasLimit ?lim .
+  ?lim ent:name ?limitName ;
+       ent:amount ?limit ;
+       ent:currency ?currency .
+  OPTIONAL { ?cov ins:hasDeductible/ent:amount ?deductible . }
+  OPTIONAL {
+    ?policy ins:hasExclusion ?exc .
+    ?exc ent:name ?exclusion ;
+         ins:clauseReference ?clause .
+    # an exclusion applies to this coverage, or to the whole policy
+    FILTER NOT EXISTS {
+      ?exc ins:appliesToCoverage ?other .
+      FILTER (?other != ?cov)
+    }
+  }
+}
+ORDER BY ?coverage ?exclusion

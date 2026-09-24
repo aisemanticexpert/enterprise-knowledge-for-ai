@@ -1,0 +1,102 @@
+# file: shapes/finance-shapes.ttl
+# SHACL shapes for Kestrelford Wealth portfolios, positions and instruments.
+
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix fin:  <https://ontology.example.com/finance/> .
+@prefix shp:  <https://ontology.example.com/shapes/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+shp:finance a owl:Ontology ;
+    rdfs:label "Kestrelford finance shapes"@en ;
+    owl:versionInfo "1.0.0" ;
+    sh:declare [ sh:prefix "fin" ;
+        sh:namespace "https://ontology.example.com/finance/"^^xsd:anyURI ] .
+
+shp:PortfolioShape a sh:NodeShape ;
+    sh:targetClass fin:Portfolio ;
+    rdfs:label "Portfolio shape"@en ;
+    sh:property [
+        sh:path ent:name ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A portfolio must have exactly one name." ] ;
+    sh:property [
+        sh:path fin:ownedBy ;
+        sh:minCount 1 ; sh:class ent:Party ;
+        sh:message "A portfolio must be owned by a known party." ] ;
+    sh:property [
+        sh:path fin:baseCurrency ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "USD" "GBP" "EUR" "INR" "JPY" "CHF" ) ;
+        sh:message "Portfolio base currency must be an approved ISO 4217 code." ] ;
+    # The weights of all positions cannot add up to more than 100 per cent.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Position weights add up to {?total}, which is more than 1." ;
+        sh:prefixes shp:finance ;
+        sh:select """
+            SELECT $this ?total
+            WHERE {
+                {
+                    SELECT $this (SUM(?w) AS ?total)
+                    WHERE { $this fin:holdsPosition/fin:portfolioWeight ?w . }
+                    GROUP BY $this
+                }
+                FILTER (?total > 1)
+            }""" ] .
+
+shp:PositionShape a sh:NodeShape ;
+    sh:targetClass fin:Position ;
+    rdfs:label "Position shape"@en ;
+    sh:property [
+        sh:path fin:positionIn ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class fin:FinancialInstrument ;
+        sh:message "A position must hold exactly one known instrument." ] ;
+    sh:property [
+        sh:path fin:portfolioWeight ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "Portfolio weight must be one decimal between 0 and 1." ] ;
+    sh:property [
+        sh:path fin:quantity ;
+        sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minExclusive 0 ;
+        sh:message "Quantity must be a positive decimal." ] ;
+    sh:property [
+        sh:path [ sh:inversePath fin:holdsPosition ] ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A position must belong to exactly one portfolio." ] .
+
+shp:FinancialInstrumentShape a sh:NodeShape ;
+    sh:targetClass fin:FinancialInstrument ;
+    rdfs:label "Financial instrument shape"@en ;
+    sh:property [
+        sh:path ent:name ;
+        sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "An instrument must have a name." ] ;
+    sh:property [
+        sh:path ent:currency ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "USD" "GBP" "EUR" "INR" "JPY" "CHF" ) ;
+        sh:message "Instrument currency must be an approved ISO 4217 code." ] ;
+    sh:property [
+        sh:path fin:volatilityScore ;
+        sh:maxCount 1 ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "Volatility score must be a decimal between 0 and 1." ] ;
+    sh:property [
+        sh:path fin:assetClass ;
+        sh:minCount 1 ; sh:class skos:Concept ;
+        sh:severity sh:Warning ;
+        sh:message "An instrument should be classified into an asset class." ] .
+
+shp:EquityOptionShape a sh:NodeShape ;
+    sh:targetClass fin:EquityOption ;
+    rdfs:label "Equity option shape"@en ;
+    sh:property [
+        sh:path fin:underlying ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class fin:Equity ;
+        sh:message "An equity option must have exactly one underlying equity." ] .

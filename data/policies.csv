@@ -1,0 +1,13 @@
+policy_number,policy_type,holder_id,insurer_id,line_of_business,effective_date,expiry_date,premium,currency,jurisdiction,risk_city
+POL-1001,CommercialPropertyPolicy,P003,P001,CommercialProperty,2026-01-01,2026-12-31,48500.00,USD,US-IL,Chicago
+POL-1002,GeneralLiabilityPolicy,P003,P001,GeneralLiability,2026-01-01,2026-12-31,22750.00,USD,US-IL,Chicago
+POL-1003,CyberPolicy,P007,P001,Cyber,2026-04-01,2027-03-31,1850000.00,INR,IN,Bengaluru
+POL-1004,CommercialPropertyPolicy,P006,P001,CommercialProperty,2026-03-01,2027-02-28,36200.00,EUR,DE,Hamburg
+POL-1005,CyberPolicy,P004,P001,Cyber,2026-02-01,2027-01-31,61000.00,GBP,GB,Manchester
+POL-1006,GeneralLiabilityPolicy,P008,P001,GeneralLiability,2025-10-01,2026-09-30,18400.00,USD,US-TX,Austin
+POL-1007,HomeownersPolicy,P010,P001,Homeowners,2026-05-15,2027-05-14,3150.00,USD,US-NY,
+POL-1008,HomeownersPolicy,P014,P001,Homeowners,2026-02-10,2027-02-09,1240.00,GBP,GB,
+POL-1009,MotorPolicy,P011,P001,Motor,2026-06-01,2027-05-31,28500.00,INR,IN,
+POL-1010,MotorPolicy,P012,P001,Motor,2026-01-15,2027-01-14,890.00,EUR,DE,
+POL-1011,HomeownersPolicy,P013,P001,Homeowners,2025-11-01,2026-10-31,2980.00,USD,US-CA,
+POL-1012,CommercialPropertyPolicy,P009,P001,CommercialProperty,2026-07-01,2027-06-30,27300.00,USD,US-FL,Miami

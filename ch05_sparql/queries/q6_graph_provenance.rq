@@ -1,0 +1,9 @@
+# file: ch05_sparql/queries/q6_graph_provenance.rq
+# Which named graph states each fact about claim CLM-2001?
+PREFIX data: <https://data.example.com/>
+
+SELECT ?graph ?predicate ?value
+WHERE {
+  GRAPH ?graph { <https://data.example.com/claim/CLM-2001> ?predicate ?value }
+}
+ORDER BY ?graph ?predicate

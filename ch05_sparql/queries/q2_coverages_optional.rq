@@ -1,0 +1,15 @@
+# file: ch05_sparql/queries/q2_coverages_optional.rq
+# Coverages of POL-1001, with a deductible where there is one.
+# OPTIONAL keeps the coverage row and leaves ?deductible unbound if missing.
+PREFIX ent: <https://ontology.example.com/enterprise/>
+PREFIX ins: <https://ontology.example.com/insurance/>
+
+SELECT ?coverage ?limit ?deductible
+WHERE {
+  ?policy ins:policyNumber "POL-1001" ;
+          ins:hasCoverage ?cov .
+  ?cov ent:name ?coverage ;
+       ins:hasLimit/ent:amount ?limit .
+  OPTIONAL { ?cov ins:hasDeductible/ent:amount ?deductible . }
+}
+ORDER BY DESC(?limit)

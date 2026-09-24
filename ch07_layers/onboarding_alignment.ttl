@@ -1,0 +1,17 @@
+# file: ch07_layers/onboarding_alignment.ttl
+# Alignment module: connects the onboarding model to the enterprise layer
+# without editing either of them. Owned by the enterprise ontology team.
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix onb:  <https://ontology.example.com/wealth/onboarding/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://ontology.example.com/alignment/onboarding> a owl:Ontology ;
+    owl:imports <https://ontology.example.com/enterprise> ,
+                <https://ontology.example.com/wealth/onboarding> ;
+    owl:versionInfo "1.0.0" ;
+    rdfs:label "Onboarding to enterprise alignment"@en .
+
+# A mandate is an agreement, and its client is a party to it.
+onb:InvestmentMandate rdfs:subClassOf ent:Agreement .
+onb:mandateClient rdfs:subPropertyOf ent:hasParty .

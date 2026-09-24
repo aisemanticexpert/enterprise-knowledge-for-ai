@@ -1,0 +1,18 @@
+# file: ch05_sparql/queries/q1_open_claims.rq
+# Claims that are still open or in review, largest first.
+PREFIX ent:  <https://ontology.example.com/enterprise/>
+PREFIX ins:  <https://ontology.example.com/insurance/>
+PREFIX voc:  <https://ontology.example.com/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?claimId ?policyNumber ?amount ?currency ?status
+WHERE {
+  ?claim ent:identifier ?claimId ;
+         ins:claimAgainst/ins:policyNumber ?policyNumber ;
+         ins:claimAmount ?amount ;
+         ins:claimCurrency ?currency ;
+         ins:claimStatus ?statusConcept .
+  ?statusConcept skos:prefLabel ?status .
+  FILTER (?statusConcept IN (voc:ClaimOpen, voc:ClaimInReview))
+}
+ORDER BY DESC(?amount)

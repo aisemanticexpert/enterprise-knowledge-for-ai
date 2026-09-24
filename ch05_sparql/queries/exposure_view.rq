@@ -1,0 +1,16 @@
+# file: ch05_sparql/queries/exposure_view.rq
+# A view: materialise fin:hasExposureTo (portfolio -> instrument) and give
+# each instrument a direct link to the issuer's policies.
+PREFIX ins: <https://ontology.example.com/insurance/>
+PREFIX fin: <https://ontology.example.com/finance/>
+
+CONSTRUCT {
+  ?portfolio fin:hasExposureTo ?instrument .
+  ?instrument fin:issuedBy ?issuer .
+  ?issuer ins:policyHolderOf ?policy .
+}
+WHERE {
+  ?portfolio fin:holdsPosition/fin:positionIn ?instrument .
+  ?instrument fin:issuedBy ?issuer .
+  OPTIONAL { ?policy ins:hasPolicyHolder ?issuer . }
+}

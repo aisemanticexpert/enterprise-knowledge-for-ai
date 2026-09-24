@@ -1,0 +1,36 @@
+# file: ch09_mapping/rml/policies.rml.ttl
+# RML mapping for data/policies.csv (new RML namespace, http://w3id.org/rml/).
+# Run it with morph-kgc in its OWN virtual environment (see Chapter 9).
+@prefix rml:  <http://w3id.org/rml/> .
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix ins:  <https://ontology.example.com/insurance/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix map:  <https://data.example.com/mapping/> .
+
+map:PolicyMap a rml:TriplesMap ;
+    rml:logicalSource [
+        rml:source "data/policies.csv" ;
+        rml:referenceFormulation rml:CSV ] ;
+    rml:subjectMap [
+        rml:template "https://data.example.com/policy/{policy_number}" ;
+        rml:class ins:InsurancePolicy ] ;
+    rml:predicateObjectMap [
+        rml:predicate ins:policyNumber ;
+        rml:objectMap [ rml:reference "policy_number" ] ] ;
+    rml:predicateObjectMap [
+        rml:predicate ins:hasPolicyHolder ;
+        rml:objectMap [
+            rml:template "https://data.example.com/party/{holder_id}" ] ] ;
+    rml:predicateObjectMap [
+        rml:predicate ins:lineOfBusiness ;
+        rml:objectMap [
+            rml:template "https://ontology.example.com/vocab/{line_of_business}"
+        ] ] ;
+    rml:predicateObjectMap [
+        rml:predicate ent:effectiveDate ;
+        rml:objectMap [ rml:reference "effective_date" ;
+                        rml:datatype xsd:date ] ] ;
+    rml:predicateObjectMap [
+        rml:predicate ins:premium ;
+        rml:objectMap [ rml:reference "premium" ;
+                        rml:datatype xsd:decimal ] ] .

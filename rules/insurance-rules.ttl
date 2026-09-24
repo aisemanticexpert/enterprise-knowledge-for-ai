@@ -1,0 +1,48 @@
+# file: rules/insurance-rules.ttl
+# SHACL-AF rules (W3C Working Group Note, 2017) for the insurance layer.
+# Run them with ekai.kit.apply_rules() or pyshacl.shacl_rules().
+
+@prefix ent:  <https://ontology.example.com/enterprise/> .
+@prefix ins:  <https://ontology.example.com/insurance/> .
+@prefix rul:  <https://ontology.example.com/rules/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+rul:insurance a owl:Ontology ;
+    rdfs:label "Kestrelford insurance rules"@en ;
+    owl:versionInfo "1.0.0" ;
+    sh:declare [ sh:prefix "ins" ;
+        sh:namespace "https://ontology.example.com/insurance/"^^xsd:anyURI ] .
+
+# Rule 1 (SPARQL rule): a claim over 100,000 US dollars is a high-value claim.
+# Simplification for the book: only USD claims are compared; a production
+# rule would first convert the amount to USD with a dated exchange rate.
+rul:HighValueClaimRule a sh:NodeShape ;
+    sh:targetClass ins:Claim ;
+    rdfs:label "High-value claim rule"@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        rdfs:label "Classify claims above 100,000 USD"@en ;
+        sh:prefixes rul:insurance ;
+        sh:construct """
+            CONSTRUCT { $this a ins:HighValueClaim . }
+            WHERE {
+                $this ins:claimAmount ?amount ;
+                      ins:claimCurrency "USD" .
+                FILTER (?amount > 100000)
+            }""" ] .
+
+# Rule 2 (triple rule): record the inverse link from each policyholder to
+# the policy, for stores that do not run OWL reasoning over owl:inverseOf.
+# The subject is a node expression: "follow ins:hasPolicyHolder from $this".
+rul:PolicyHolderOfRule a sh:NodeShape ;
+    sh:targetClass ins:InsurancePolicy ;
+    rdfs:label "Policyholder-of rule"@en ;
+    sh:rule [
+        a sh:TripleRule ;
+        rdfs:label "Materialise ins:policyHolderOf"@en ;
+        sh:subject [ sh:path ins:hasPolicyHolder ] ;
+        sh:predicate ins:policyHolderOf ;
+        sh:object sh:this ] .

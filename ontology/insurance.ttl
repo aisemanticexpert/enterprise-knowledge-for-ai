@@ -1,0 +1,251 @@
+# file: ontology/insurance.ttl
+# Insurance domain layer (Kestrelford Insurance). Specialises the enterprise
+# layer: a policy is an agreement, a claim is an event, a policyholder is a role.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix ins:     <https://ontology.example.com/insurance/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.example.com/insurance> a owl:Ontology ;
+    owl:imports <https://ontology.example.com/enterprise> ;
+    owl:versionIRI <https://ontology.example.com/insurance/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Insurance Ontology"@en ;
+    dcterms:description "Insurance policies, coverages, limits, deductibles, exclusions, endorsements, claims and insurance roles."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:label "Kestrelford Insurance Ontology"@en .
+
+# ---------------------------------------------------------------- classes
+
+ins:InsurancePolicy a owl:Class ;
+    rdfs:subClassOf ent:Agreement ;
+    # Every policy has at least one policyholder, and that holder is a party.
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty ins:hasPolicyHolder ;
+        owl:someValuesFrom ent:Party ] ;
+    rdfs:label "Insurance policy"@en ;
+    skos:definition "An agreement under which an insurer promises, in return for a premium, to pay for specified losses during a period of cover."@en .
+
+ins:PersonalLinesPolicy a owl:Class ;
+    rdfs:subClassOf ins:InsurancePolicy ;
+    rdfs:label "Personal lines policy"@en ;
+    skos:definition "An insurance policy sold to individuals and households rather than to businesses."@en .
+
+ins:HomeownersPolicy a owl:Class ;
+    rdfs:subClassOf ins:PersonalLinesPolicy ;
+    rdfs:label "Homeowners policy"@en ;
+    skos:definition "A personal policy that covers a private home, its contents and the household's personal liability."@en .
+
+ins:MotorPolicy a owl:Class ;
+    rdfs:subClassOf ins:PersonalLinesPolicy ;
+    rdfs:label "Motor policy"@en ;
+    skos:definition "A personal policy that covers a private vehicle and the liability arising from driving it."@en .
+
+ins:HomeownersPolicy owl:disjointWith ins:MotorPolicy .
+
+ins:Coverage a owl:Class ;
+    rdfs:label "Coverage"@en ;
+    skos:definition "A grant of cover within a policy for a defined kind of loss, such as building damage or third-party injury."@en .
+
+ins:Exclusion a owl:Class ;
+    rdfs:label "Exclusion"@en ;
+    skos:definition "A policy provision that removes a defined cause, kind of loss or property from cover."@en .
+
+ins:Endorsement a owl:Class ;
+    rdfs:subClassOf ent:Document ;
+    rdfs:label "Endorsement"@en ;
+    skos:definition "A written amendment attached to a policy that adds, removes or changes cover after or at issue."@en .
+
+ins:Limit a owl:Class ;
+    rdfs:subClassOf ent:MonetaryAmount ;
+    rdfs:label "Limit"@en ;
+    skos:definition "The maximum amount the insurer will pay under a coverage, for example per occurrence or in the aggregate."@en .
+
+ins:Deductible a owl:Class ;
+    rdfs:subClassOf ent:MonetaryAmount ;
+    rdfs:label "Deductible"@en ;
+    skos:definition "The amount of each loss that the insured bears before the insurer pays."@en .
+
+ins:Limit owl:disjointWith ins:Deductible .
+
+ins:Claim a owl:Class ;
+    rdfs:subClassOf ent:Event ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty ins:claimAgainst ;
+        owl:someValuesFrom ins:InsurancePolicy ] ;
+    rdfs:label "Claim"@en ;
+    skos:definition "A request for payment under a policy following a loss."@en .
+
+ins:HighValueClaim a owl:Class ;
+    rdfs:subClassOf ins:Claim ;
+    rdfs:label "High-value claim"@en ;
+    skos:definition "A claim whose amount exceeds 100,000 US dollars. Derived by the rule in rules/insurance-rules.ttl, never entered by hand."@en .
+
+ins:Policyholder a owl:Class ;
+    rdfs:subClassOf ent:Role ;
+    rdfs:label "Policyholder"@en ;
+    skos:definition "The role of the party who owns a policy, pays the premium and can change or cancel it."@en .
+
+ins:Insured a owl:Class ;
+    rdfs:subClassOf ent:Role ;
+    rdfs:label "Insured"@en ;
+    skos:definition "The role of a party whose property, liability or life is covered by a policy."@en .
+
+ins:Claimant a owl:Class ;
+    rdfs:subClassOf ent:Role ;
+    rdfs:label "Claimant"@en ;
+    skos:definition "The role of a party who makes a claim; this may be the policyholder or a third party."@en .
+
+ins:Beneficiary a owl:Class ;
+    rdfs:subClassOf ent:Role ;
+    rdfs:label "Beneficiary"@en ;
+    skos:definition "The role of a party entitled to receive a payment under a policy."@en .
+
+# ------------------------------------------------------- object properties
+
+ins:hasPolicyHolder a owl:ObjectProperty ;
+    rdfs:subPropertyOf ent:hasParty ;
+    rdfs:label "has policyholder"@en ;
+    skos:definition "Relates a policy to the party that holds it."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range ent:Party ;
+    owl:inverseOf ins:policyHolderOf .
+
+ins:policyHolderOf a owl:ObjectProperty ;
+    rdfs:label "policyholder of"@en ;
+    skos:definition "Relates a party to a policy it holds. Inverse of has policyholder."@en ;
+    rdfs:domain ent:Party ;
+    rdfs:range ins:InsurancePolicy .
+
+ins:underwrittenBy a owl:ObjectProperty ;
+    rdfs:subPropertyOf ent:hasParty ;
+    rdfs:label "underwritten by"@en ;
+    skos:definition "Relates a policy to the insurer organisation that carries the risk."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range ent:Organization .
+
+ins:hasCoverage a owl:ObjectProperty ;
+    rdfs:label "has coverage"@en ;
+    skos:definition "Relates a policy to a coverage it grants."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range ins:Coverage ;
+    owl:inverseOf ins:coverageOf .
+
+ins:coverageOf a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "coverage of"@en ;
+    skos:definition "Relates a coverage to the single policy that grants it. Inverse of has coverage."@en ;
+    rdfs:domain ins:Coverage ;
+    rdfs:range ins:InsurancePolicy .
+
+ins:hasExclusion a owl:ObjectProperty ;
+    rdfs:label "has exclusion"@en ;
+    skos:definition "Relates a policy to an exclusion that applies to it."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range ins:Exclusion .
+
+ins:appliesToCoverage a owl:ObjectProperty ;
+    rdfs:label "applies to coverage"@en ;
+    skos:definition "Relates an exclusion to the particular coverage it restricts, when it does not apply to the whole policy."@en ;
+    rdfs:domain ins:Exclusion ;
+    rdfs:range ins:Coverage .
+
+ins:hasEndorsement a owl:ObjectProperty ;
+    rdfs:label "has endorsement"@en ;
+    skos:definition "Relates a policy to an endorsement attached to it."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range ins:Endorsement .
+
+ins:hasLimit a owl:ObjectProperty ;
+    rdfs:label "has limit"@en ;
+    skos:definition "Relates a coverage to a limit that caps what the insurer pays under it."@en ;
+    rdfs:domain ins:Coverage ;
+    rdfs:range ins:Limit .
+
+ins:hasDeductible a owl:ObjectProperty ;
+    rdfs:label "has deductible"@en ;
+    skos:definition "Relates a coverage to the deductible the insured bears under it."@en ;
+    rdfs:domain ins:Coverage ;
+    rdfs:range ins:Deductible .
+
+ins:claimAgainst a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "claim against"@en ;
+    skos:definition "Relates a claim to the single policy under which payment is requested."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range ins:InsurancePolicy ;
+    owl:inverseOf ins:hasClaim .
+
+ins:hasClaim a owl:ObjectProperty ;
+    rdfs:label "has claim"@en ;
+    skos:definition "Relates a policy to a claim made under it. Inverse of claim against."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range ins:Claim .
+
+ins:hasClaimant a owl:ObjectProperty ;
+    rdfs:label "has claimant"@en ;
+    skos:definition "Relates a claim to the party who made it."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range ent:Party .
+
+ins:lineOfBusiness a owl:ObjectProperty ;
+    rdfs:label "line of business"@en ;
+    skos:definition "Relates a policy to the line-of-business concept it belongs to, taken from the Kestrelford lines-of-business scheme."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range skos:Concept .
+
+ins:claimStatus a owl:ObjectProperty ;
+    rdfs:label "claim status"@en ;
+    skos:definition "Relates a claim to its current status concept, taken from the Kestrelford claim-status scheme."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range skos:Concept .
+
+# --------------------------------------------------------- data properties
+
+ins:policyNumber a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf ent:identifier ;
+    rdfs:label "policy number"@en ;
+    skos:definition "The unique business identifier of a policy, in the form POL- followed by at least four digits."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range xsd:string .
+
+ins:clauseReference a owl:DatatypeProperty ;
+    rdfs:label "clause reference"@en ;
+    skos:definition "The section or clause number of the policy wording where an exclusion or other provision is written."@en ;
+    rdfs:domain ins:Exclusion ;
+    rdfs:range xsd:string .
+
+ins:premium a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "premium"@en ;
+    skos:definition "The annual price of a policy, in the policy currency given by ent:currency."@en ;
+    rdfs:domain ins:InsurancePolicy ;
+    rdfs:range xsd:decimal .
+
+ins:claimAmount a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "claim amount"@en ;
+    skos:definition "The amount of money requested by a claim, in the claim currency."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range xsd:decimal .
+
+ins:claimCurrency a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf ent:currency ;
+    rdfs:label "claim currency"@en ;
+    skos:definition "The ISO 4217 code of the currency in which a claim amount is expressed."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range xsd:string .
+
+ins:lossDate a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "loss date"@en ;
+    skos:definition "The date on which the loss that gave rise to a claim occurred."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range xsd:date .
+
+ins:reportedDate a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "reported date"@en ;
+    skos:definition "The date on which a claim was first notified to the insurer."@en ;
+    rdfs:domain ins:Claim ;
+    rdfs:range xsd:date .

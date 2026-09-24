@@ -1,0 +1,160 @@
+# file: ontology/enterprise.ttl
+# Enterprise (core) layer of the Kestrelford Group ontology.
+# Concepts every business unit shares: parties, roles, agreements, products,
+# events, locations, documents and money. Domain layers specialise these.
+
+@prefix ent:     <https://ontology.example.com/enterprise/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.example.com/enterprise> a owl:Ontology ;
+    owl:versionIRI <https://ontology.example.com/enterprise/releases/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Kestrelford Enterprise Ontology"@en ;
+    dcterms:description "Core concepts shared by every Kestrelford Group business unit: parties, roles, agreements, products, events, locations, documents and monetary amounts."@en ;
+    dcterms:creator "Kestrelford Enterprise Semantic Architecture Team" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:label "Kestrelford Enterprise Ontology"@en .
+
+# ---------------------------------------------------------------- classes
+
+ent:Party a owl:Class ;
+    rdfs:label "Party"@en ;
+    skos:definition "A person or organisation that can take part in business: sign agreements, own assets or play roles."@en .
+
+ent:Person a owl:Class ;
+    rdfs:subClassOf ent:Party ;
+    rdfs:label "Person"@en ;
+    skos:definition "An individual human being acting as a party."@en .
+
+ent:Organization a owl:Class ;
+    rdfs:subClassOf ent:Party ;
+    rdfs:label "Organization"@en ;
+    skos:definition "A company, partnership, public body or other legally recognised group acting as a party."@en .
+
+# Nothing can be both a person and an organisation.
+ent:Person owl:disjointWith ent:Organization .
+
+ent:Role a owl:Class ;
+    rdfs:label "Role"@en ;
+    skos:definition "A part that a party plays in a particular context, such as policyholder of one policy or claimant on one claim."@en .
+
+ent:Agreement a owl:Class ;
+    rdfs:label "Agreement"@en ;
+    skos:definition "A legally binding arrangement between two or more parties that sets out rights and obligations for a period of time."@en .
+
+ent:Product a owl:Class ;
+    rdfs:label "Product"@en ;
+    skos:definition "A packaged offering that the enterprise sells, such as an insurance product or an investment service."@en .
+
+ent:Event a owl:Class ;
+    rdfs:label "Event"@en ;
+    skos:definition "Something that happens at a point or period in time and is of business interest."@en .
+
+ent:Location a owl:Class ;
+    rdfs:label "Location"@en ;
+    skos:definition "A place, such as a city, site or address, where parties are based or things happen."@en .
+
+ent:Document a owl:Class ;
+    rdfs:label "Document"@en ;
+    skos:definition "A recorded body of content, such as a policy wording, endorsement or product guide."@en .
+
+ent:MonetaryAmount a owl:Class ;
+    rdfs:label "Monetary amount"@en ;
+    skos:definition "A quantity of money expressed as a number together with its currency."@en .
+
+ent:Agreement owl:disjointWith ent:Party , ent:Event .
+
+# ------------------------------------------------------- object properties
+
+ent:hasParty a owl:ObjectProperty ;
+    rdfs:label "has party"@en ;
+    skos:definition "Relates an agreement to a party that is bound by it."@en ;
+    rdfs:domain ent:Agreement ;
+    rdfs:range ent:Party ;
+    owl:inverseOf ent:partyTo .
+
+ent:partyTo a owl:ObjectProperty ;
+    rdfs:label "party to"@en ;
+    skos:definition "Relates a party to an agreement it is bound by. Inverse of has party."@en ;
+    rdfs:domain ent:Party ;
+    rdfs:range ent:Agreement .
+
+ent:playsRole a owl:ObjectProperty ;
+    rdfs:label "plays role"@en ;
+    skos:definition "Relates a party to a role it plays."@en ;
+    rdfs:domain ent:Party ;
+    rdfs:range ent:Role ;
+    owl:inverseOf ent:rolePlayedBy .
+
+ent:rolePlayedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "role played by"@en ;
+    skos:definition "Relates a role to the single party that plays it. Inverse of plays role."@en ;
+    rdfs:domain ent:Role ;
+    rdfs:range ent:Party .
+
+ent:hasRole a owl:ObjectProperty ;
+    rdfs:label "has role"@en ;
+    skos:definition "Relates an agreement or event to a role defined in its context, for example the policyholder role of a policy."@en ;
+    rdfs:range ent:Role .
+
+ent:locatedIn a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "located in"@en ;
+    skos:definition "Relates a party, asset or location to a location that contains it."@en ;
+    rdfs:comment "Deliberately has no rdfs:domain: many kinds of things can be located somewhere, and a domain would wrongly classify them all as one type."@en ;
+    rdfs:range ent:Location .
+
+ent:aboutAgreement a owl:ObjectProperty ;
+    rdfs:label "about agreement"@en ;
+    skos:definition "Relates a document to the agreement it describes, evidences or amends."@en ;
+    rdfs:domain ent:Document ;
+    rdfs:range ent:Agreement .
+
+# --------------------------------------------------------- data properties
+# The generic data properties below have no rdfs:domain on purpose: a name,
+# an identifier or an amount can belong to many kinds of things. Validation
+# of where they must appear is done with SHACL shapes, not with domains.
+
+ent:name a owl:DatatypeProperty ;
+    rdfs:label "name"@en ;
+    skos:definition "The name by which something is commonly known."@en ;
+    rdfs:range xsd:string .
+
+ent:identifier a owl:DatatypeProperty ;
+    rdfs:label "identifier"@en ;
+    skos:definition "A business identifier that distinguishes a thing within the system that issued it."@en ;
+    rdfs:range xsd:string .
+
+ent:email a owl:DatatypeProperty ;
+    rdfs:label "email"@en ;
+    skos:definition "An email address at which a party can be contacted."@en ;
+    rdfs:range xsd:string .
+
+ent:effectiveDate a owl:DatatypeProperty ;
+    rdfs:label "effective date"@en ;
+    skos:definition "The first date on which something, such as an agreement, is in force."@en ;
+    rdfs:range xsd:date .
+
+ent:expiryDate a owl:DatatypeProperty ;
+    rdfs:label "expiry date"@en ;
+    skos:definition "The last date on which something, such as an agreement, is in force."@en ;
+    rdfs:range xsd:date .
+
+ent:amount a owl:DatatypeProperty ;
+    rdfs:label "amount"@en ;
+    skos:definition "The numeric value of a monetary amount, in the unit given by its currency."@en ;
+    rdfs:range xsd:decimal .
+
+ent:currency a owl:DatatypeProperty ;
+    rdfs:label "currency"@en ;
+    skos:definition "The ISO 4217 three-letter code of the currency in which an amount is expressed."@en ;
+    rdfs:range xsd:string .
+
+ent:jurisdiction a owl:DatatypeProperty ;
+    rdfs:label "jurisdiction"@en ;
+    skos:definition "The code of the legal jurisdiction that governs a party or agreement, such as GB, DE, IN or US-NY."@en ;
+    rdfs:range xsd:string .

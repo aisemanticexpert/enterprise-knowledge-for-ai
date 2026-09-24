@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kestrelford-kg": {
+      "command": "/path/to/enterprise-knowledge-for-ai/.venv/bin/python",
+      "args": [
+        "/path/to/enterprise-knowledge-for-ai/ch17_agents/mcp_server.py"
+      ],
+      "env": { "EKAI_STORE": "local" }
+    }
+  }
+}

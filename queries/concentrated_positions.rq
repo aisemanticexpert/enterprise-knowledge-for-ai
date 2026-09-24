@@ -1,0 +1,17 @@
+# file: queries/concentrated_positions.rq
+# Positions classified as fin:ConcentratedPosition by rules/finance-rules.ttl.
+PREFIX ent: <https://ontology.example.com/enterprise/>
+PREFIX fin: <https://ontology.example.com/finance/>
+
+SELECT ?portfolioName ?ownerName ?instrumentName ?weight ?marketValue ?baseCurrency
+WHERE {
+  ?position a fin:ConcentratedPosition ;
+            fin:portfolioWeight ?weight ;
+            fin:marketValue ?marketValue ;
+            fin:positionIn/ent:name ?instrumentName .
+  ?portfolio fin:holdsPosition ?position ;
+             ent:name ?portfolioName ;
+             fin:baseCurrency ?baseCurrency ;
+             fin:ownedBy/ent:name ?ownerName .
+}
+ORDER BY DESC(?weight)

@@ -1,0 +1,21 @@
+# file: queries/high_value_claims.rq
+# Claims classified as ins:HighValueClaim by rules/insurance-rules.ttl.
+# Run it on a graph where the rules have been applied (ekai.kit.apply_rules).
+PREFIX ent:     <https://ontology.example.com/enterprise/>
+PREFIX ins:     <https://ontology.example.com/insurance/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?claimId ?policyNumber ?holderName ?amount ?currency ?status ?description
+WHERE {
+  ?claim a ins:HighValueClaim ;
+         ent:identifier ?claimId ;
+         ins:claimAgainst ?policy ;
+         ins:claimAmount ?amount ;
+         ins:claimCurrency ?currency ;
+         ins:claimStatus/skos:prefLabel ?status ;
+         dcterms:description ?description .
+  ?policy ins:policyNumber ?policyNumber ;
+          ins:hasPolicyHolder/ent:name ?holderName .
+}
+ORDER BY DESC(?amount)

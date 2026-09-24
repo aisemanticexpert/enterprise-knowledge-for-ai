@@ -1,0 +1,37 @@
+# Secrets: copy .env.example to .env and never commit .env
+.env
+.env.*
+!.env.example
+
+# Virtual environments (including the separate morph-kgc one from Chapter 9)
+.venv/
+.venv*/
+venv/
+env/
+
+# Python caches and build output
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Files the chapter programs create when they run
+out/
+kg-data/
+*.db
+*.sqlite
+*.jsonl
+*.npy
+*.log
+ch09_mapping/match_review.csv
+ch09_mapping/rml/policies.nt
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
