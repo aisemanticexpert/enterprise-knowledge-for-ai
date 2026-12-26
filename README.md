@@ -132,11 +132,11 @@ pytest ch06_capture ch10_govern/tests ch19_evaluation -q
 
 ## Models and prices
 
-`ekai.llm` defines four model tiers. The defaults, as of September 2026, are:
+`ekai.llm` defines four model tiers. The defaults, as of December 2026, are:
 
 | Tier | Environment variable | Default |
 |---|---|---|
-| Cheap | `OPENAI_CHEAP_MODEL` | `gpt-5.4-nano` |
+| Cheap | `OPENAI_CHEAP_MODEL` | `gpt-6-luna` |
 | Default | `OPENAI_MODEL` | `gpt-5.4-mini` |
 | Strong | `OPENAI_STRONG_MODEL` | `gpt-6-sol` |
 | Embeddings | `OPENAI_EMBED_MODEL` | `text-embedding-3-small` (1,536 dimensions) |
