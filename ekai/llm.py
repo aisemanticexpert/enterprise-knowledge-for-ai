@@ -24,8 +24,8 @@ load_dotenv(find_dotenv(usecwd=True) or _REPO_ROOT / ".env")
 # OPENAI_BASE_URL, if set, is picked up automatically (e.g. the mock server).
 client = OpenAI(max_retries=2, timeout=60)
 
-# Model tiers (September 2026). Override any of them with environment variables.
-CHEAP_MODEL = os.getenv("OPENAI_CHEAP_MODEL", "gpt-5.4-nano")  # fast, very cheap
+# Model tiers (December 2026). Override any of them with environment variables.
+CHEAP_MODEL = os.getenv("OPENAI_CHEAP_MODEL", "gpt-6-luna")  # fast, very cheap
 MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")  # default workhorse
 STRONG_MODEL = os.getenv("OPENAI_STRONG_MODEL", "gpt-6-sol")  # hardest tasks
 EMBED_MODEL = os.getenv("OPENAI_EMBED_MODEL", "text-embedding-3-small")  # 1536 dims
